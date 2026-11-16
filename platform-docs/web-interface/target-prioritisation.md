@@ -220,7 +220,7 @@ We use the attribute information from the cancer hallmarks, in the target profil
 
 **Scoring:**
 
-<table><thead><tr><th width="579">Tissue specificity HPA assessment</th><th>Score</th></tr></thead><tbody><tr><td>This target is the most specifically expressed gene in a [tissue/cell type]</td><td>1</td></tr><tr><td>This target is in the top 25% of specifically expressed genes in a [tissue/cell type]</td><td>0.5</td></tr><tr><td>This target is in the top 50% of specifically expressed genes in a [tissue/cell type]</td><td>0</td></tr><tr><td>This target is in the top 75% of specifically expressed genes in a [tissue/cell type]</td><td>-0.5</td></tr><tr><td>Not specifically expressed in any of the tissues/cell types</td><td>-1</td></tr><tr><td>Not calculated</td><td>NA</td></tr></tbody></table>
+<table><thead><tr><th width="579">Tissue specificity (CELLEX)</th><th>Score</th></tr></thead><tbody><tr><td>This target is the most specifically expressed gene in a [tissue/cell type]</td><td>1</td></tr><tr><td>This target is in the top 25% of specifically expressed genes in a [tissue/cell type]</td><td>0.5</td></tr><tr><td>This target is in the top 50% of specifically expressed genes in a [tissue/cell type]</td><td>0</td></tr><tr><td>This target is in the top 75% of specifically expressed genes in a [tissue/cell type]</td><td>-0.5</td></tr><tr><td>Not specifically expressed in any of the tissues/cell types</td><td>-1</td></tr><tr><td>Not calculated</td><td>NA</td></tr></tbody></table>
 
 ### Tissue/Cell type **distribution** <a href="#tissue-distribution" id="tissue-distribution"></a>
 
@@ -232,5 +232,5 @@ We use the attribute information from the cancer hallmarks, in the target profil
 
 **Scoring:**
 
-<table><thead><tr><th width="580">Tissue distribution HPA assessment</th><th>Score</th></tr></thead><tbody><tr><td>This target is expressed in every single [tissue/cell type]</td><td>1</td></tr><tr><td>This target is expressed in 75% of [tissue/celltype]s</td><td>0.75</td></tr><tr><td>This target is expressed in 50% of [tissue/celltype]s</td><td>0.5</td></tr><tr><td>This target is expressed in 25% of [tissue/celltype]s</td><td>0.25</td></tr><tr><td>Not expressed in any [tissue/cell type]</td><td>-1</td></tr><tr><td>Not calculated</td><td>NA</td></tr></tbody></table>
+<table><thead><tr><th width="580">Tissue distribution</th><th>Score</th></tr></thead><tbody><tr><td>Not expressed in any [tissue/cell type]</td><td>1</td></tr><tr><td>This target is expressed in 25% of [tissue/celltype]s</td><td>0.75</td></tr><tr><td>This target is expressed in 50% of [tissue/celltype]s</td><td>0.5</td></tr><tr><td>This target is expressed in 75% of [tissue/celltype]s</td><td>0.25</td></tr><tr><td>This target is expressed in every single [tissue/cell type]</td><td>-1</td></tr><tr><td>Not calculated</td><td>NA</td></tr></tbody></table>
 
