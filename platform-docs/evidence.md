@@ -93,8 +93,6 @@ Gene burden data comprises gene–phenotype relationships observed in gene-level
 
 These associations are a result of collapsing rare variants in a gene into a single burden statistic and regress the phenotype on the burden statistic to test for the combined effects of all rare variants in that gene. The different collapsing methods inform about the filters used to select the set of qualifying variants, mostly based on their pathogenicity and frequency in the population.
 
-For SCHEMA2 and BipEx, each piece of evidence reports the more significant of the two case–control burden tests (protein-truncating variants, or protein-truncating plus damaging missense variants), with that test's odds ratio and confidence interval, and links to the gene's page in the study's results browser.
-
 **Data type**: Genetic association
 
 **Evidence scoring:** Scaled p-value from 0.25 (p = 1e-7) to 1 (p < 1e-17).
@@ -104,7 +102,6 @@ For SCHEMA2 and BipEx, each piece of evidence reports the more significant of th
 <table data-full-width="false"><thead><tr><th width="331" align="center">Direction on Target (Gain of Function (GoF) / Loss of Function (LoF))</th><th align="center">Direction on Trait (Risk/Protective)</th></tr></thead><tbody><tr><td align="center">Assumption of all variants LoF</td><td align="center"><p>               Beta values &#x3C; 0 = Protective </p><p>   Beta values >0 = Risk</p></td></tr><tr><td align="center"></td><td align="center"><p>           Odds ratios &#x3C;1=Protective </p><p>Odds ratios>1 =Risk</p></td></tr></tbody></table>
 
 **Source:** [AstraZeneca PheWAS Portal](https://azphewas.com), [Genebass](https://app.genebass.org), [SCHEMA browser](https://schema.broadinstitute.org), [BipEx browser](https://bipex.broadinstitute.org)
-
 
 **References:** [Wang, Q. et al, 2021](https://doi.org/10.1038/s41586-021-03855-y); [Backman, J.D. et al, 2021](https://doi.org/10.1038/s41586-021-04103-z); [K.K., Karczewski et al., 2022](https://www.medrxiv.org/content/10.1101/2021.06.19.21259117v4); [Zhou X. et al, 2022](https://www.nature.com/articles/s41588-022-01148-2); [Epi25 Collaborative, 2019](https://www.cell.com/ajhg/fulltext/S0002-9297\(19\)30207-1); [Satterstrom et al., 2020](https://www.sciencedirect.com/science/article/pii/S0092867419313984); [Bomba et al., 2022](https://www.cell.com/ajhg/fulltext/S0002-9297\(22\)00157-4); [Akbari, P., 2022](https://www.ncbi.nlm.nih.gov/pmc/articles/PMC9399235/); [Makarious et al., 2022](https://www.medrxiv.org/content/10.1101/2022.11.08.22280168v1.full.pdf); [Riveros-McKay et al., 2020](https://journals.plos.org/plosgenetics/article?id=10.1371/journal.pgen.1008605); [Soh et al., 2023](https://doi.org/10.1038/s41467-023-43726-w); [Jurgens et al., 2024](https://doi.org/10.1038/s41588-024-01894-5); [Palmer et al., 2026](https://doi.org/10.64898/2026.05.21.26353759); [Kim et al., 2026](https://www.nature.com/articles/s41588-026-02553-7); [Sealock, J.M. et al, 2026](https://doi.org/10.64898/2026.09.18.752670) (preprint)
 
