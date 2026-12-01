@@ -109,7 +109,7 @@ The same association is often fine-mapped in many studies, so the training set c
 
 The Locus-to-Gene model is trained for every data release using the training set and feature matrix. Similarly to Mountjoy _et al._, the model is a gradient-boosting classifier, implemented with [XGBoost](https://xgboost.readthedocs.io/). The model hyperparameters are pinned for each release. The model is first trained on the training split and evaluated on the test split. The test results are saved with the model in `etc/model/locus_to_gene_model/metrics.json`: average precision, AUROC, precision, recall and confusion counts, each reported unweighted, with the training weights, and with each association counted once. The model is then retrained on the full labelled set (training and test together) and used for the release. It is saved in the same folder as `classifier.skops`.
 
-{% embed url="https://huggingface.co/opentargets/models" %}
+{% embed url="https://huggingface.co/opentargets/locus_to_gene" %}
 
 
 {% hint style="info" %}
