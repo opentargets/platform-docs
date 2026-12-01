@@ -32,7 +32,7 @@ To make the predicted variant effects comparable across different methods, raw p
 
 | Method | What it predicts | Normalisation |
 | ------ | ---------------- | ------------- |
-| [GPN-Star](https://doi.org/10.1038/s41586-026-11005-5) | Evolutionary constraint of single nucleotide variants, coding and non-coding | Rank of the score in the genome-wide distribution of all possible variants: not constrained = 0; top 10% = 0 to 0.5; top 1% = 0.5 to 0.75; top 0.1% = 0.75 to 1 |
+| [GPN-Star](https://doi.org/10.1038/s41586-026-11005-5) | Evolutionary constraint of single nucleotide variants, coding and non-coding, from the mammalian model, GPN-Star (M). Insertions, deletions and mitochondrial variants are not scored | Rank of the score in the genome-wide distribution of all possible variants: not constrained = 0; top 10% = 0 to 0.5; top 1% = 0.5 to 0.75; top 0.1% = 0.75 to 1 |
 | GERP | Evolutionary conservation of the variant position | Score > 6 = 1; 2 to 6 = 0.75 to 1; 0 to 2 = 0.25 to 0.75; -3 to 0 = 0 to 0.25; < -3 = 0 |
 | [AlphaMissense](https://www.science.org/doi/10.1126/science.adg7492) | Pathogenicity of missense variants | Score < 0.06 = -1 to -0.25; 0.06 to 0.77 = -0.25 to 0.25; ≥ 0.77 = 0.25 to 1 |
 | SIFT | Effect of an amino acid substitution on protein function | By SIFT assessment: tolerated = -1 to -0.5; tolerated (low confidence) = -0.5 to 0; deleterious (low confidence) = 0 to 0.5; deleterious = 0.5 to 1 |
@@ -41,12 +41,6 @@ To make the predicted variant effects comparable across different methods, raw p
 | VEP | Most severe predicted consequence | Fixed score per consequence term, from 0 (`sequence_variant`) to 0.98 (`transcript_ablation`), following the Ensembl consequence severity ranking |
 
 Within each range, scores are scaled linearly.
-
-### GPN-Star
-
-[GPN-Star](https://doi.org/10.1038/s41586-026-11005-5) is a genomic language model trained on whole-genome alignments that scores how evolutionarily constrained a position is, for every possible single nucleotide variant in the GRCh38 genome. Unlike predictors limited to coding variants, it also scores non-coding variants, where most GWAS signals lie. We use the mammalian model, GPN-Star (M).
-
-GPN-Star publishes no thresholds, so its scores are binned by their rank among all its scores genome-wide: a variant is labelled as constrained in the top 0.1%, top 1% or top 10%, or as not constrained. A low constraint doesn't mean that a variant is benign, so the normalised score never goes below 0. Insertions, deletions and mitochondrial variants are not scored.
 
 ## Molecular Structure Viewer
 
