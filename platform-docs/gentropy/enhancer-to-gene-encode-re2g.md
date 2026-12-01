@@ -17,7 +17,7 @@ Enhancer-to-gene scores from rE2G are ingested into the Open Targets ecosystem t
 
 * browsed through the variant page, where the regulatory regions overlapping a given variant of interest are displayed in the enhancer-to-gene widget. &#x20;
 * browsed through the credible set page, which shows the overlapping rE2G scores for the lead variant of the credible set.
-* viewed in the form of `e2gMean` and `e2gNeighbourhoodMean` features in the L2G predictions.
+* viewed in the form of `e2gMean` and `e2gMeanNeighbourhood` features in the L2G predictions.
 
 ### Applied transformations
 

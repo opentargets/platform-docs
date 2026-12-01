@@ -51,7 +51,7 @@ Features are divided into five categories:&#x20;
 | Feature Name         | Description                                                                                                                                                                     | Range |
 | -------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----- |
 | e2gMean              | Sum of the highest rE2G interaction score between regulatory region-gene and credible set overlap weighted by variant posterior probability and aggregated over gene and locus. | (0,1) |
-| e2gNeighbourhoodMean | Ratio between `e2gMean` for a gene and the maximum `e2gMean` for any gene in the vicinity.                                                                                      | (0,1) |
+| e2gMeanNeighbourhood | Ratio between `e2gMean` for a gene and the maximum `e2gMean` for any gene in the vicinity.                                                                                      | (0,1) |
 {% endtab %}
 {% endtabs %}
 
@@ -107,7 +107,7 @@ The same association is often fine-mapped in many studies, so the training set c
 
 📖 [Gentropy](https://opentargets.github.io/gentropy/python_api/methods/l2g/model/)
 
-The Locus-to-Gene model is trained for every data release using the training set and feature matrix. Similarly to Mountjoy _et al._, the model is a gradient-boosting classifier, implemented with [XGBoost](https://xgboost.readthedocs.io/). The model hyperparameters are pinned for each release. The model is first trained on the training split and evaluated on the test split. The test results are saved with the model in `etc/model/locus_to_gene_model/metrics.json`: average precision, AUROC, precision, recall and confusion counts, each reported unweighted, with the training weights, and with each association counted once. The model is then retrained on the full labelled set (training and test together) and used for the release. It is saved in the same folder as `classifier.skops`.
+The Locus-to-Gene model is trained for every data release using the training set and feature matrix. Similarly to Mountjoy _et al._, the model is a gradient-boosting classifier, implemented with [XGBoost](https://xgboost.readthedocs.io/). The hyperparameters are fixed and pinned for each release; there is no cross-validation or hyperparameter tuning. The model is first trained on the training split and evaluated on the predefined held-out test split (see [Training and test split](#training-and-test-split)). The test results are saved with the model in `etc/model/locus_to_gene_model/metrics.json`: average precision, AUROC, precision, recall and confusion counts, each reported unweighted, with the training weights, and with each association counted once. The model is then retrained on the full labelled set (training and test together) and used for the release. It is saved in the same folder as `classifier.skops`.
 
 {% embed url="https://huggingface.co/opentargets/locus_to_gene" %}
 
