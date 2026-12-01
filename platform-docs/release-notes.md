@@ -203,10 +203,10 @@ Dataset- and field-level changes in the published data outputs (26.09 → 26.12)
   * Lists are returned as pages (`{ count rows }`) with a `page` argument, including the root `targets`, `diseases` and `drugs` queries and fields such as `Target.mousePhenotypes`, `Target.depMapEssentiality`, `Target.transcripts`, `Drug.drugWarnings`, `pharmacogenomics` and `similarEntities`.
 * **Associations** (`Disease.associatedTargets`, `Target.associatedDiseases`): `orderByScore` → `sort: { key, direction }`; `datasources` → `datasourcePolicyOverrides` (`{ id, policy: { weight, required, propagate } }`); `enableIndirect` → `indirectWeight` (0 to 1).
 * **Credible sets** follow the Gentropy v4 model:
-  * `credibleSet(studyLocusId:)` → `credibleSet(credibleSetId:)`; `credibleSets(studyLocusIds:)` → `credibleSets(credibleSetIds:)`.
+  * `credibleSet(studyLocusId:)` → `credibleSet(credibleSetId:)`; `credibleSets(studyLocusIds:)` → `credibleSets(credibleSetIds:)`, which no longer filters by `studyIds`, `variantIds`, `studyTypes` or `regions` (use `Study.credibleSets` or `Variant.credibleSets`).
   * `CredibleSet.studyLocusId` → `credibleSetId`; `variant` → `leadVariant` (+ `leadVariantId`); `position` → `leadPosition`.
   * Lead statistics renamed `leadPValueMantissa`, `leadPValueExponent` (now nullable), `leadBeta`, `leadStandardError`, `leadEffectAlleleFrequency`, `leadSampleSize`.
-  * `finemappingMethod: String` → `fineMappingMethod: FineMappingMethod!` (`PICS`, `SUSIE`, `SUSIE_INF`); `credibleSetlog10BF` → `logBayesFactor` (natural log); `confidence` is an `Int` from 0 to 4.
+  * `finemappingMethod: String` → `fineMappingMethod: FineMappingMethod!` (`PICS`, `SuSiE`, `SuSiE_inf`); `credibleSetlog10BF` → `logBayesFactor` (natural log); `confidence` is an `Int` from 0 to 4.
   * `locusStart` and `locusEnd` are non-null, with a new `locusSize`.
   * Removed: `region`, `zScore`, `subStudyDescription`, `credibleSetIndex`, `ldSet`, `qtlGeneId`.
   * `Locus`: `logBF` → `logBayesFactor`; `beta`, `standardError` → `reportedBeta`, `reportedStandardError`; `is95CredibleSet` and `is99CredibleSet` removed (every variant is in the set); new `effectAlleleFrequency`, `sampleSize`, `conditionalBeta`, `conditionalStandardError`, `rescaledAbsBeta`, `rescaledStandardError`, `rescaledDirection`, `qualityControls`.
