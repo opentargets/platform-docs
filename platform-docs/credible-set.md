@@ -58,15 +58,14 @@ On the variants, flags record where the effect allele frequency and the directio
 
 ## Credible set confidence
 
-Credible sets are categorised based on the fine-mapping confidence, derived from the available association data, [fine-mapping](gentropy/fine-mapping.md) framework and availability of linkage disequilibrium (LD) information for the specific study/population. The confidence is a level from 0 to 4, in descending order of confidence:
+Credible sets are categorised based on the fine-mapping confidence, derived from the available association data, [fine-mapping](gentropy/fine-mapping.md) framework and availability of linkage disequilibrium (LD) information for the specific study/population. The confidence is a level from 1 to 4, in descending order of confidence:
 
 * **4**: SuSiE or SuSiE-inf fine-mapped credible set with in-sample LD
 * **3**: SuSiE or SuSiE-inf fine-mapped credible set with out-of-sample LD
 * **2**: PICS fine-mapped credible set extracted from summary statistics
 * **1**: PICS fine-mapped credible set based on reported curated association
-* **0**: Unknown confidence
 
-The confidence levels are symbolised by 0 to 4 stars on the UI. It is important to note that this confidence does not reflect the strength of the association or the effect size.
+The confidence levels are symbolised by 1 to 4 stars on the UI. It is important to note that this confidence does not reflect the strength of the association or the effect size.
 
 ## Credible set variants
 
