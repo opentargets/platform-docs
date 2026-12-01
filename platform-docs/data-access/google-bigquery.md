@@ -20,7 +20,7 @@ For more information on BiqQuery, please review the [BigQuery documentation](htt
 
 ## Example BigQuery SQL queries
 
-Below is a sample query that uses our `association_overall_direct` dataset to return a list of targets associated with psoriasis (EFO\_0000676) and the overall association score.
+Below is a sample query that uses our `association_overall_direct` dataset to return a list of targets associated with psoriasis (MONDO\_0005083) and the overall association score.
 
 ```sql
 SELECT
@@ -40,7 +40,7 @@ JOIN
 ON
   associations.targetId = targets.id
 WHERE
-  associations.diseaseId='EFO_0000676'
+  associations.diseaseId='MONDO_0005083'
 ORDER BY
   associations.score DESC
 ```

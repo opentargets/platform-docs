@@ -1,8 +1,12 @@
-# 🆕 Indications
+# Indications
 
 The **Indications** widget provides a drug-centric view of the same Clinical Indications dataset described in the [Drugs and Clinical Candidates](../disease-or-phenotype/drugs.md) section of the Drug page. In this case, the drug is fixed, and the widget displays all diseases for which it has clinical evidence, aggregated across sources and [development stages](clinical-report.md#clinical-stage-categories).
 
 The same aggregation logic applies: clinical reports sharing the same drug and disease are consolidated into a single record, and the maximum clinical stage is assigned using the same ranking rules.
+
+Only clinical reports that pass the [quality filters](clinical-report.md#quality-filters) contribute to indications. Observational studies, trials whose purpose is not to test the drug for the disease, and Phase IV trials of drugs not approved for the disease remain available as clinical reports but do not create indications.
+
+Indications are not rolled up from a drug's salts and other forms to the parent molecule: each drug shows the indications of the clinical reports that name it. Only the drug's overall [maximum clinical stage](clinical-report.md#maximum-clinical-stage-of-a-drug) is rolled up to the parent.
 
 ```mermaid
 flowchart LR

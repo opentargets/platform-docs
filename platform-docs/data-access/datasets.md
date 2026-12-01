@@ -4,6 +4,27 @@ To support more complex and systematic queries, we provide all datasets as data 
 
 A list of all datasets is available in the [Platform Data Downloads](https://platform.opentargets.org/downloads) page.
 
+## Downloads page
+
+The downloads page shows every dataset in the release, with its description, its **Schema** and the ways to **Access data**. You can search the datasets by name, identifier or description, and filter them by category. Two views are available from the **Cards | Network** switch:
+
+* **Cards** lists the datasets as cards.
+* **Network** shows how the datasets connect. Each dataset is a node, and datasets are stacked in one column per category (e.g. Target, Disease, Drug, Genetics). A line links two datasets when one references the other, for example through a shared target, disease or drug identifier. The most connected categories sit in the centre. Select a dataset to highlight its direct connections and open a panel listing them, which you can filter and expand by category.
+
+<figure><img src="../.gitbook/assets/downloads-network-overview.png" alt="Network view of the downloads page"><figcaption><p>Network view of the downloads page</p></figcaption></figure>
+
+<figure><img src="../.gitbook/assets/downloads-network-credible-set.png" alt="A selected dataset with its connected datasets" width="375"><figcaption><p>A selected dataset with its connected datasets</p></figcaption></figure>
+
+### Building a data bundle
+
+To download several datasets at once, add them to your bag:
+
+1. Use **Add to bag** on a dataset card, or on a dataset in the network view. From the network view, you can also add all the connections of a dataset in a category with **+ Add all**, and **+ Add all to bag** adds every dataset that matches your search and filters.
+2. Open the bag (**Your data bundle**) from the toolbar. It lists the file location of each dataset, and you can remove datasets or empty the bag.
+3. Copy the access script for all the datasets in the bag, for the Google Cloud CLI, AWS CLI, rsync or wget.
+
+In the network view, the **Bag** option shows only the datasets in your bag and the connections between them. The bag is kept in your browser, so it is still there when you come back to the page.
+
 All Platform **datasets** are available as a distributed collection of data. This implies that for each dataset, there will be a directory with a list of partitioned files. Currently, we produce our datasets in Parquet. This formats allow us to expose nested information in a machine-readable way.&#x20;
 
 Archive datasets, as well as input files and other secondary products, are also made available in the [FTP server](http://ftp.ebi.ac.uk/pub/databases/opentargets/platform/) and [Google Cloud Platform](https://console.cloud.google.com/storage/browser/open-targets-data-releases).
@@ -12,7 +33,7 @@ Below, we describe how to download, access and query this information in a step-
 
 ## Download
 
-Below is a walkthrough on how to download the `disease` dataset from the `25.03` release in Parquet format using different approaches.
+Below is a walkthrough on how to download the `disease` dataset from the `26.12` release in Parquet format using different approaches.
 
 We recommend using **lftp** with a command line client, and when using tools like _wget_, _curl_, etc., use _https://_ rather than _ftp://_
 
@@ -21,7 +42,7 @@ We recommend using **lftp** with a command line client, and when using tools lik
 `rsync` is a command line tool for efficiently transferring and synchronising files between a computer and an external hard drive.
 
 ```bash
-rsync -rpltvz --delete rsync.ebi.ac.uk::pub/databases/opentargets/platform/25.03/output/disease .
+rsync -rpltvz --delete rsync.ebi.ac.uk::pub/databases/opentargets/platform/26.12/output/disease .
 ```
 
 #### Using wget
@@ -30,7 +51,7 @@ rsync -rpltvz --delete rsync.ebi.ac.uk::pub/databases/opentargets/platform/25.03
 
 ```bash
 wget --recursive --no-parent --no-host-directories --cut-dirs 8 \
-https://ftp.ebi.ac.uk/pub/databases/opentargets/platform/25.03/output/disease
+https://ftp.ebi.ac.uk/pub/databases/opentargets/platform/26.12/output/disease
 ```
 
 #### Using Google Cloud Platform (paywalled after 1TB)
@@ -38,7 +59,7 @@ https://ftp.ebi.ac.uk/pub/databases/opentargets/platform/25.03/output/disease
 Users with Google Cloud Platform account can download the datasets through the Google Cloud Console or using `gsutil` command-line tool.
 
 ```bash
-gsutil -m cp -r gs://open-targets-data-releases/25.03/output/disease
+gsutil -m cp -r gs://open-targets-data-releases/26.12/output/disease
 ```
 
 #### Other ways to access data
@@ -59,7 +80,7 @@ The next scripts provide a proof-of-concept example using the ClinVar evidence p
 First of all the dataset needs to be downloaded as described in the previous section. For simplicity, only EVA evidence is downloaded, but all evidence can be downloaded at once using the same approach.
 
 ```bash
-gsutil -m cp -r gs://open-targets-data-releases/25.03/output/evidence/sourceId=eva
+gsutil -m cp -r gs://open-targets-data-releases/26.12/output/evidence_eva
 ```
 
 The next scripts make use of Apache Spark ([PySpark](https://spark.apache.org/docs/latest/api/python/index.html) or [Sparklyr](https://spark.rstudio.com)) to read and query the dataset using modern functional programming approaches. These packages need to be installed in their respective environments.
@@ -79,7 +100,7 @@ import pyspark.sql.functions as F
 
 # path to ClinVar (EVA) evidence dataset 
 # directory stored on your local machine
-evidencePath = "local directory path - e.g. /User/downloads/sourceId=eva"
+evidencePath = "local directory path - e.g. /User/downloads/evidence_eva"
 
 # establish spark connection
 spark = (
@@ -134,7 +155,7 @@ library(sparklyr.nested)
 
 ## path to ClinVar (EVA) evidence dataset 
 ## directory stored on your local machine
-evidencePath <- "local directory path - e.g. /User/downloads/sourceId=eva"
+evidencePath <- "local directory path - e.g. /User/downloads/evidence_eva"
 
 ## establish connection
 sc <- spark_connect(master = "local")

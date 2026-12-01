@@ -6,7 +6,7 @@
 
 * **Why can't I find a variant that I search for?**&#x20;
 
-In the Open Targets Platform, a variant refers to any human variation that is associated with a [disease, trait or phenotype](disease-or-phenotype/) that has been reported in at least one of our [variant-to-phenotype](variant.md#variant-to-phenotype) sources. This accounts for only 1% of the total variants reported in [gnomAD](https://gnomad.broadinstitute.org/) (6.5M vs 700M). See [here](variant.md) for more information.
+In the Open Targets Platform, a variant refers to any human variation that is associated with a [disease, trait or phenotype](disease-or-phenotype/) that has been reported in at least one of our [variant-to-phenotype](variant.md#variant-to-phenotype) sources. This accounts for only about 1% of the total variants reported in [gnomAD](https://gnomad.broadinstitute.org/) (8.5M vs 700M). See [here](variant.md) for more information.
 
 
 
@@ -33,12 +33,13 @@ A credible set is the set of variants near a genetic association signal that hav
 Credible sets (CSs) are filtered out based on the following criteria:
 
 1. The lead variant maps within the MHC region (`chr6:25726063-33400556`)
-2. The lead variant has invalid chromosome coding (`1:22, X, Y, XY, mt`)
+2. The lead variant is on a chromosome other than 1–22, X, Y or MT
 3. The CS is not on the list of valid studies
-4. It is the GWAS Catalog Summary Statistics PICS CSs and it has valid SuSiE CS from the same region and study
-5. It is the GWAS Catalog Curated Association PICS CS and it has valid GWAS Catalog Summary Statistics PICS CS from the same region and study
-6. The sum of PIPs in the CS is not within the \[0.95, 1] range
-7. The CS didn't pass the study-specific p-value threshold (e.g. GWAS Catalog Curated Association p-value<=1e-8)
+4. It is a GWAS Catalog PICS CS and there is a valid SuSiE CS from the same region and study
+5. It is a GWAS Catalog Curated Association PICS CS and there are summary statistics or a valid GWAS Catalog Summary Statistics PICS CS for the same study
+6. The CS didn't pass the study-specific p-value threshold (e.g. GWAS Catalog Curated Association p-value<=1e-8)
+
+Variants outside the 95% coverage of a CS are not included, and CSs whose PIPs don't sum to the expected coverage are flagged. See the full list of [credible set exclusion criteria](credible-set.md#credible-set-exclusion-criteria).
 
 
 

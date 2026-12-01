@@ -1,38 +1,62 @@
 # GraphQL API
 
-The Open Targets Platform GraphQL — available at [http://api.platform.opentargets.org](http://api.platform.opentargets.org/api/v4/graphql/schema) — is our new API that allows for language-agnostic access to our data, along with other key benefits:
+The Open Targets Platform GraphQL API — available at [https://api.platform.opentargets.org/api/v4/graphql](https://api.platform.opentargets.org/api/v4/graphql) — gives language-agnostic access to our data, along with other key benefits:
 
 1. You can construct a query that returns only the fields that you need
 2. You can build graphical queries that traverse a data graph through resolvable entities and this reduces the need for multiple queries
-3. You can access the [GraphQL API playground](http://api.platform.opentargets.org/api/v4/graphql/browser) with built-in documentation and schema showing required and optional parameters
-4. You can view the [schema](http://api.platform.opentargets.org/api/v4/graphql/schema) that shows the available fields for each object along with a description and data type attribute
+3. You can open the [GraphQL API playground](https://api.platform.opentargets.org/api/v4/graphql) in your browser, with built-in documentation and schema showing required and optional parameters
+4. You can view the [schema](https://api.platform.opentargets.org/api/v4/graphql/schema) that shows the available fields for each object along with a description and data type attribute
 5. You only have to use `POST` requests with a simple query string and variables object
 
-Our GraphQL API supports queries for a single target, disease/phenotype, drug, or target-disease association. For more systematic queries (e.g. for multiple targets), please use [our data downloads](datasets.md) or [our Google BigQuery instance](google-bigquery.md).
+The API is written in Rust ([platform-api-nextgen](https://github.com/opentargets/platform-api-nextgen)) and serves the data from ClickHouse, with OpenSearch for search. Lists and tables are paged, sorted and searched on the server, so you can retrieve large result sets, such as Europe PMC evidence or the variants of a credible set, one page at a time.
 
-## Available endpoints
+Our GraphQL API is designed for queries about a single target, disease/phenotype, drug, variant, study, credible set or target-disease association, or a short list of them. For more systematic queries (e.g. for all targets), please use [our data downloads](datasets.md) or [our Google BigQuery instance](google-bigquery.md).
 
-The base URL endpoint for our new GraphQL API is:
+## Available queries
+
+The endpoint for our GraphQL API is:
 
 ```
 https://api.platform.opentargets.org/api/v4/graphql
 ```
 
-You can then access relevant data from the following endpoints:
+All queries are sent to this endpoint. The main entry points of the schema are:
 
-**/target:** contains annotation information for targets including tractability assessments, mouse phenotype models, and baseline expression; also contains data on diseases and phenotypes association with the given target
+**target / targets:** annotation information for targets including tractability assessments, mouse phenotype models, and baseline expression; also contains data on diseases and phenotypes associated with the given target
 
-**/disease:** contains annotation information for diseases and phenotypes including ontology, known drugs, and clinical signs and symptoms; also contains data on targets associated with the given disease or phenotype
+**disease / diseases:** annotation information for diseases and phenotypes including ontology, drugs and clinical candidates, and clinical signs and symptoms; also contains data on targets associated with the given disease or phenotype
 
-**/drug:** contains annotation information for compounds and drugs including mechanisms of action, indications, and pharmacovigilance data
+**drug / drugs:** annotation information for compounds and drugs including mechanisms of action, indications, and pharmacovigilance data
 
-**/variant:** contains annotation information for variants including population allele frequencies, variant effect, transcript consequences, and credible sets associated with complex traits containing the variant.
+**variant / variants:** annotation information for variants including population allele frequencies, variant effect, transcript consequences, and credible sets associated with complex traits containing the variant
 
-**/studies:** contains annotation information for studies including trait or phenotype, publication, cohort information and list of credible sets associated with the study.
+**study / studies:** annotation information for studies including trait or phenotype, publication, cohort information and list of credible sets associated with the study
 
-**/credibleSet:** contains annotation information for credible sets including the complete sets of variants in the credible set, gene assignment based on our L2G predictions and colocalisation metrics.
+**credibleSet / credibleSets:** annotation information for credible sets including the complete sets of variants in the credible set, gene assignment based on our L2G predictions and colocalisation metrics
 
-**/search**: contains index of all entities contained within the Platform
+**search, mapIds and facets:** search and exact identifier mapping across all entities contained within the Platform
+
+The plural queries (e.g. `targets(ensemblIds: [...])`) take a list of identifiers and return a page of results.
+
+## Pagination, sorting and search
+
+Lists in the API are paged with an offset. Fields that return a list take a `page` argument with a zero-based page `index` and a page `size` (10 by default, up to 100,000), and return the total `count` together with the `rows` of the requested page:
+
+```graphql
+associatedTargets(page: { index: 0, size: 50 }) {
+  count
+  rows {
+    target { id approvedSymbol }
+    score
+  }
+}
+```
+
+To retrieve the next page, increase `index`. Table views, such as the credible set and evidence tables, also take `sort` and `search` arguments, so you can order and filter the rows on the server. The [schema](https://api.platform.opentargets.org/api/v4/graphql/schema) and the playground documentation list the arguments of each field.
+
+{% hint style="info" %}
+The API rejects queries that are too deep or too complex. If you need the same information for many entities, split the query or use the [data downloads](datasets.md).
+{% endhint %}
 
 ## Example GraphQL query
 
@@ -44,7 +68,7 @@ query targetInfo {
     id
     approvedSymbol
     biotype
-    geneticConstraint{
+    geneticConstraint {
       constraintType
       exp
       obs
@@ -53,7 +77,7 @@ query targetInfo {
       oeLower
       oeUpper
     }
-    tractability{
+    tractability {
       label
       modality
       value
@@ -62,7 +86,41 @@ query targetInfo {
 }
 ```
 
-[Run this query in our GraphQL API playground](https://api.platform.opentargets.org/api/v4/graphql/browser?query=query%20targetInfo%20%7B%0A%20%20target%28ensemblId%3A%20%22ENSG00000169083%22%29%20%7B%0A%20%20%20%20id%0A%20%20%20%20approvedSymbol%0A%20%20%20%20biotype%0A%20%20%20%20geneticConstraint%20%7B%0A%20%20%20%20%20%20constraintType%0A%20%20%20%20%20%20exp%0A%20%20%20%20%20%20obs%0A%20%20%20%20%20%20score%0A%20%20%20%20%20%20oe%0A%20%20%20%20%20%20oeLower%0A%20%20%20%20%20%20oeUpper%0A%20%20%20%20%7D%0A%20%20%20%20tractability%20%7B%0A%20%20%20%20%20%20label%0A%20%20%20%20%20%20modality%0A%20%20%20%20%20%20value%0A%20%20%20%20%7D%0A%20%20%7D%0A%7D%0A)
+To run this query, paste it into the [GraphQL API playground](https://api.platform.opentargets.org/api/v4/graphql). More example queries are available on the [Platform API page](https://platform.opentargets.org/api).
+
+The next example returns the first 10 targets associated with multiple sclerosis (MONDO\_0005301), with the overall association score and the score from each data source:
+
+```graphql
+query diseaseAssociations($efoId: String!, $page: Page!) {
+  disease(efoId: $efoId) {
+    id
+    name
+    associatedTargets(page: $page) {
+      count
+      rows {
+        target {
+          id
+          approvedSymbol
+        }
+        score
+        datasourceScores {
+          id
+          score
+        }
+      }
+    }
+  }
+}
+```
+
+with the variables:
+
+```json
+{
+  "efoId": "MONDO_0005301",
+  "page": { "index": 0, "size": 10 }
+}
+```
 
 Using GraphQL's [query strings](https://graphql.org/learn/queries/) and [variables object](https://graphql.org/graphql-js/passing-arguments/) constructs, you can also access the data using a programming language that supports HTTP `POST` requests. While this is a valid approach, we discourage users from repeatedly querying the GraphQL API one entity at a time. Instead, our comprehensive [datasets available for download ](datasets.md)provide a simpler and more performant strategy to achieve the same result.
 

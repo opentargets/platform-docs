@@ -1,0 +1,52 @@
+---
+description: Where and how AI and machine learning models are used to annotate drugs and clinical candidates
+---
+
+# AI and machine learning in drug annotation
+
+The Platform uses AI and machine learning models to read clinical trial registrations, regulatory records and the literature at a scale that manual curation cannot reach. This page lists where these models are used for drugs and clinical candidates, what they produce, and how their output is checked, so that you can tell predicted annotations from curated ones.
+
+All models run before the release is built, when the sources are staged, and each release uses a fixed output from fixed model versions. No model is called while the Platform data is generated or served.
+
+## Summary
+
+| Where                                                                                                    | Model                                                                                                                                                                                                                                                               | What it produces                                                                                                   | How to recognise it                                                                          |
+| -------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------- |
+| [Clinical trial extraction](clinical-report.md#entity-extraction-for-clinical-trials)                     | Anthropic's Claude Haiku 5.5                                                                                                                                                                                                                                        | The drug–indication pairs each ClinicalTrials.gov trial tests, and the trial's drug intent                         | All clinical reports from ClinicalTrials.gov                                                 |
+| [Electronic mechanisms of action](clinical-report.md#electronic-mechanisms-of-action)                     | Anthropic's Claude Opus 5.5                                                                                                                                                                                                                                         | Drug targets and action types for clinical candidates that ChEMBL has not curated                                  | `curation = "electronic"` in the mechanism of action data and widget                         |
+| [Reason to stop](clinical-report.md#reason-to-stop-categories)                                            | Open Targets [clinical trial stop reasons classifier](https://huggingface.co/opentargets/clinical_trial_stop_reasons)                                                                                                                                               | Categories of why a trial stopped early                                                                            | `trialStopReasonCategories` in clinical reports                                              |
+| Drug and disease recognition in TTD, EMA and PMDA records, and drug names in ClinicalTrials.gov           | Named entity recognition models: [BioBERT chemical NER](https://huggingface.co/alvaroalon2/biobert_chemical_ner), [BioBERT diseases NER](https://huggingface.co/alvaroalon2/biobert_diseases_ner) and [DrugTEMIST](https://huggingface.co/BSC-NLP4BIA/bsc-bio-ehr-es-carmen-drugtemist) | Drug and disease names found in free text, which are then mapped to ChEMBL and EFO identifiers                     | `drugFromSource` and `diseaseFromSource` in clinical reports                                 |
+
+## Clinical trial extraction
+
+ClinicalTrials.gov records describe trials in free text and semi-structured fields, and their condition and intervention terms do not say which drug is tested for which disease. Claude Haiku 5.5 reads each trial's registry text and records the drugs the trial tests, the indication each is tested for, with an exact quote from the trial text and a confidence, and the trial's drug intent (therapeutic, prevention, diagnostic, supportive care or other). Drugs with other roles, such as background therapies, comparators and placebos, are not linked to the disease.
+
+* Only links with a confidence of at least 0.8 become clinical reports.
+* The drug intent decides, together with the registered trial design, whether a trial can contribute to clinical evidence (see [Quality filters](clinical-report.md#quality-filters)).
+* The prompt is [available on GitHub](https://github.com/opentargets/pipeline/blob/main/pts/src/pts/transformers/clinical_mira/prompts/aact_trial_v2.txt).
+* **Checks:** in the pilot, the extraction was evaluated with Claude Opus 5.5 as a judge.
+
+## Electronic mechanisms of action
+
+Claude Opus 5.5 infers the mechanisms of action of clinical candidates that ChEMBL has not curated, from the ClinicalTrials.gov registrations of the trials that test the drug and from sentences in publications that mention it. It is instructed to use only what these texts state, not outside knowledge, and to prefer a missing mechanism to a wrong one.
+
+* Each mechanism quotes the sentence that states that the drug acts on its target, references the NCT IDs or PubMed IDs it comes from, and is mapped to an Ensembl gene.
+* Only mechanisms with a confidence of at least 0.80 are released, and approved small molecules are left to ChEMBL curation (approved biologics can receive one).
+* **Checks:** at this threshold, the inferred mechanisms agree with ChEMBL's curated mechanisms 96–97% of the time, measured on drugs that ChEMBL has curated.
+* Electronic mechanisms are labelled `electronic` (ChEMBL mechanisms are `manual`) in the `drug_mechanism_of_action` dataset, the GraphQL API (`curation`) and the mechanism of action widget, so they can be filtered out.
+
+Electronic mechanisms are used for clinical precedence evidence, associations and target prioritisation in the same way as curated ones.
+
+## Reason to stop classification
+
+A machine learning model, trained on the free-text reasons of 28,842 stopped trials on ClinicalTrials.gov, classifies why a trial stopped early into 17 categories. Trials that stopped for negative or safety reasons have their clinical precedence evidence down-weighted. The model and its evaluation are described in [Razuvayevskaya et al., Nature Genetics, 2024](https://www.nature.com/articles/s41588-024-01854-z).
+
+## Named entity recognition
+
+TTD, EMA and PMDA records describe drugs and diseases in free text. Named entity recognition models find the drug and disease names in these texts, and the drug names of ClinicalTrials.gov interventions, before they are mapped to ChEMBL and EFO identifiers. These models only recognise names; they do not map them to identifiers.
+
+## What does not use AI
+
+* Structured sources, such as ChEMBL indications and mechanisms, ChEMBL drug warnings and Drugs@FDA approvals, are integrated without language models.
+* [Pharmacovigilance](pharmacovigilance.md) signals are computed with a statistical test (likelihood ratio test) on FAERS reports.
+* The harmonisation of clinical stages, the quality filters and the evidence scores are rule-based.

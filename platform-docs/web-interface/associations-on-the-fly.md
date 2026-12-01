@@ -4,7 +4,7 @@ description: Learn about the updated associations view
 
 # Associations on the Fly
 
-“[Associations on the Fly](https://platform.opentargets.org/disease/EFO_0005774/associations)” is a revamp the Open Targets Platform association page with new facets and additional built-in functionalities. This view replaced the classic associations page.
+“[Associations on the Fly](https://platform.opentargets.org/disease/MONDO_0005560/associations)” is the Open Targets Platform association page, with facets and built-in functionalities.
 
 In the Associations on the Fly page, a target or disease/phenotype is fixed and the prioritised list of alternative entities is displayed. A more detailed explanation on associations is available in the [Target-Disease associations](../associations.md) section.
 
@@ -16,7 +16,8 @@ In the Associations on the Fly page, a target or disease/phenotype is fixed and 
 * Searching and applying filters by various target, disease or phenotype categories
 * Ability to 'pin' a list of targets to create a customised list
 * Upload a list of interested entities and export results
-* Ability to propt a 'target interactors' subview
+* Ability to prompt a 'target interactors' subview
+* Run a [gene set enrichment analysis (GSEA)](gsea.md) on the associated targets from the **Analysis** menu of a disease or phenotype associations page
 
 ### Data source score weights
 

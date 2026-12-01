@@ -42,7 +42,7 @@ Features are divided into five categories:&#x20;
 {% endtab %}
 
 {% tab title="Other" %}
-<table><thead><tr><th>Feature Name</th><th width="491.48046875">Description</th><th>Range</th></tr></thead><tbody><tr><td><code>geneCount500kb</code></td><td>Number of genes 250kb up- and down-stream the sentinel variant of a credible set</td><td>(0, 60000)</td></tr><tr><td><code>proteinGeneCount500kb</code></td><td>Number of protein-coding genes 250kb up- and down-stream the sentinel variant of a credible set</td><td>(0, 60000)</td></tr><tr><td><code>credibleSetConfidence</code></td><td>Degree of confidence we assign to the credible set definition based on the fine mapping methodology: 1 when fine-mapped with SuSIE using in-sample LD: 0.75 when fine-mapped with SuSIE using out-of-sample LD: 0.5, when fine-mapped with PICS and the locus is based on the analysis of summary statistics; 0.25, when fine-mapped with PICS and the locus was reported as a top hit according to the GWAS Catalog</td><td>(0, 1)</td></tr></tbody></table>
+<table><thead><tr><th>Feature Name</th><th width="491.48046875">Description</th><th>Range</th></tr></thead><tbody><tr><td><code>geneCount500kb</code></td><td>Number of genes 250kb up- and down-stream the sentinel variant of a credible set</td><td>(0, 60000)</td></tr><tr><td><code>proteinGeneCount500kb</code></td><td>Number of protein-coding genes 250kb up- and down-stream the sentinel variant of a credible set</td><td>(0, 60000)</td></tr><tr><td><code>credibleSetConfidence</code></td><td>Degree of confidence we assign to the credible set definition based on the <a href="../credible-set.md#credible-set-confidence">credible set confidence</a> level: 1 when fine-mapped with SuSiE using in-sample LD (level 4); 0.75 when fine-mapped with SuSiE using out-of-sample LD (level 3); 0.5 when fine-mapped with PICS and the locus is based on the analysis of summary statistics (level 2); 0.25 when fine-mapped with PICS and the locus was reported as a top hit according to the GWAS Catalog (level 1)</td><td>(0, 1)</td></tr></tbody></table>
 
 
 {% endtab %}
@@ -74,32 +74,37 @@ The L2G model is trained based on prior knowledge of gene-trait associations col
 The **effector gene list (EGL)** represents the set of biologically validated gene-trait associations. This list is derived from several sources:
 
 1. Manually curated [gold standards](https://github.com/opentargets/genetics-gold-standards) (“medium” and “high” confidence) from OTG 22.10.
-2. Gene-indication pairs for the pharmacological target in all phase III or IV clinical trials according to the latest ChEMBL release.
-3. Gene-disease or phenotype mappings with evidence score ≥ 0.95 from [ClinVar](https://platform-docs.opentargets.org/evidence#clinvar), [UniProt](https://platform-docs.opentargets.org/evidence#uniprot-variants), [Gene2Phenotype](https://platform-docs.opentargets.org/evidence#gene2phenotype), [Genomics England PanelApp](https://platform-docs.opentargets.org/evidence#genomics-england-panelapp) and [ClinGen](https://platform-docs.opentargets.org/evidence#clingen) from the latest Open Targets Platform release.
+2. Gene-indication pairs for the targets of approved drugs, from the [clinical precedence](../evidence.md) evidence of the same Open Targets Platform release (approved or pre-approval clinical stage).
+3. Gene-disease or phenotype pairs with evidence score ≥ 0.91 from [ClinVar](https://platform-docs.opentargets.org/evidence#clinvar), [Genomics England PanelApp](https://platform-docs.opentargets.org/evidence#genomics-england-panelapp), [ClinGen](https://platform-docs.opentargets.org/evidence#clingen), [Gene2Phenotype](https://platform-docs.opentargets.org/evidence#gene2phenotype), [Orphanet](https://platform-docs.opentargets.org/evidence#orphanet) and [UniProt](https://platform-docs.opentargets.org/evidence#uniprot-variants) (variants and literature) from the same Open Targets Platform release.
 
-To ensure the uniqueness of gene-EFO pairs, the combined list was de-duplicated.
+To ensure the uniqueness of gene-disease pairs, the combined list is de-duplicated.
 
 #### **Positives**
 
-For each gene-trait pair from the effector gene list, positive gene-credible set pairs were extracted using the following criteria:
+The training set is built from the GWAS credible sets that include an EGL gene in their neighbourhood. A gene is a positive when it is an EGL gene for a disease of the credible set's study. The labels are then cleaned to reduce noise and leakage:
 
-1. Only protein-coding genes.
-2. Removed any pair with a `distanceSentinelTSS` feature less than 0.1.
-3. Only include gene-trait pairs supported by at least two credible sets in different studies sharing the same lead variant. We added this criterion to reduce the chance of false positives among the credible sets.
-4. Among all positive credible set-gene pairs, we removed duplications based on functional genomics features.
-5. Removed credible sets involved in more than two positives.
+1. Only credible sets flagged as [replicated in an independent study](../credible-set.md#quality-control-flags) are used. We added this criterion to reduce the chance of false positives among the credible sets.
+2. Only protein-coding genes.
+3. Credible sets with more than two positives are removed.
+4. Known effector genes located 500 kb or more from the lead variant of the credible set are excluded from the positives.
+5. Credible sets sharing identical positive feature profiles (lead variant, gene, diseases and functional genomics features) are collapsed into one.
 
 #### **Negatives**
 
-All other protein-coding genes in the window are classified as negatives as long as they don't have a strong functional interaction (STRINGdb score > 0.8) with any positive genes for the trait.
+All other protein-coding genes in the credible set neighbourhood are classified as negatives as long as they don't have a high-confidence functional interaction (STRING score threshold of 0.8) with a positive gene in the same locus.
+
+#### **Repeated credible sets**
+
+The same association is often fine-mapped in many studies, so the training set can contain many near-identical credible sets for the same association. Each credible set is assigned to an association unit (its lead variant and positive genes), and credible sets are weighted during training by min(1, √(5 / n)), where n is the number of credible sets in the unit. Units of up to five credible sets keep their full weight, and larger units are gently down-weighted: a unit of 50 credible sets counts about three times as much as a single credible set, not 50 times.
 
 ## The L2G model
 
 📖 [Gentropy](https://opentargets.github.io/gentropy/python_api/methods/l2g/model/)
 
-The Locus-to-Gene model is trained for every data release using the training set and feature matrix following. Similarly to Mountjoy _et al._, the model is trained based on a gradient-boosting algorithm with the `scikit-learn` library, and using nested cross-validation and hyperparameter tuning.
+The Locus-to-Gene model is trained for every data release using the training set and feature matrix. Similarly to Mountjoy _et al._, the model is a gradient-boosting classifier, implemented with [XGBoost](https://xgboost.readthedocs.io/). The model hyperparameters are pinned for each release, and the performance is assessed on a held-out set of credible sets before the final model is trained on the full training set.
 
 {% embed url="https://huggingface.co/opentargets/models" %}
+
 
 {% hint style="info" %}
 The L2G model will be updated in each release to include new features and/or fixes. You should expect some variation in the prediction scores with each release.
@@ -109,7 +114,13 @@ The L2G model will be updated in each release to include new features and/or fix
 
 📖 [Gentropy](https://opentargets.github.io/gentropy/python_api/datasets/l2g_prediction/)
 
-The trained L2G model is applied to every GWAS credible set in the Open Targets Platform. All predictions below 0.05 are filtered out and feature contributions are added using SHAP analysis as described [here](../credible-set.md#explaining-l2g-predictions). These results feature as Target-Disease evidence, as well as L2G annotation for every credible in the Platform.&#x20;
+The trained L2G model is applied to every GWAS credible set in the Open Targets Platform. All predictions below 0.05 are filtered out and feature contributions are added using SHAP analysis as described [here](../credible-set.md#explaining-l2g-predictions). These results feature as Target-Disease evidence, as well as L2G annotation for every credible set in the Platform.&#x20;
+
+{% hint style="info" %}
+**Interpreting L2G scores**
+
+The L2G score is the probability, predicted by the model, that a gene is the effector gene of a credible set. Because the model learns from known effector genes (curated gold standards, targets of approved drugs and rare-disease genes) at replicated credible sets, a high score indicates that the gene's features at the locus resemble those of known effector genes. Scores are most informative when comparing genes within the same credible set, and they can change between releases as the training set and the data change.
+{% endhint %}
 
 {% hint style="info" %}
 &#x20;The **GWAS Associations** evidence set is constructed based on GWAS credible sets linking to a protein-coding gene with an L2G score higher than 0.05.

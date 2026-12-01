@@ -16,10 +16,12 @@ The Open Targets Platform provides a scoring framework for each data source to c
 
 Clinical evidence in this data source represents any target/disease relationship that can be explained by a drug targeting the gene product and indicated for the disease, whether approved or in clinical development. Each piece of evidence corresponds to a single clinical report: a record linking a drug to a disease with an identifiable source and development stage. The target/disease link is inferred by joining the drug/disease relationship captured in the clinical report with drug mechanism of action data.
 
-Clinical reports are drawn from multiple source families, including clinical trial registries, regulatory drug labels, curated indication references, and drug warning records.
+Clinical reports are drawn from multiple source families, including clinical trial registries, regulatory drug labels, curated indication references, and drug warning records. Mechanisms of action include those curated by ChEMBL and, for clinical candidates that ChEMBL has not curated, mechanisms inferred electronically from trial registrations and the literature (labelled with the curation type `electronic`). See the [Drug](drug/) section for details.
+
+Only clinical reports that pass the [quality filters](drug/clinical-report.md#quality-filters) become evidence. For example, observational studies remain in the clinical reports but do not produce clinical precedence evidence, and for clinical trials only the drug–indication pairs tested in the trial are kept, so background therapies do not count. Prevention trials that test a single drug count as clinical evidence.
 
 {% hint style="info" %}
-For a full description of the **source types** or **clinical stage categories**, see the [Clinical Report](drug/clinical-report.md) page.
+For a full description of the **source types**, **clinical stage categories** or **quality filters**, see the [Clinical Report](drug/clinical-report.md) page.
 {% endhint %}
 
 **Data type**: Clinical
@@ -75,7 +77,8 @@ Gene burden data comprises gene–phenotype relationships observed in gene-level
 * **AstraZeneca PheWAS Portal** (Wang et al., 2021), a whole-exome sequencing analysis of individuals from the UK Biobank.
 * **Genebass** (Karczewski et al., 2022): Gene-based Association Summary Statistics (Genebass),  a whole-exome sequencing analysis of individuals from the UK Biobank.
 * The results of whole-exome and whole-genome sequencing analysis based on the **SPARK cohort** bring evidence of novel targets implicated in **autism spectrum disorder** (Zhou et al., 2022).
-* **The SCHEMA consortium** (Singh et al., 2022), a whole-exome sequencing analysis of individuals with **schizophrenia**.
+* **SCHEMA2**, the second release of the Schizophrenia Exome Sequencing Meta-Analysis (SCHEMA) consortium, a whole-exome sequencing case–control analysis of individuals with **schizophrenia**. Genes significant at 5% false discovery rate are included.
+* **BipEx**, the Bipolar Exome study, a whole-exome sequencing case–control analysis of individuals with **bipolar disorder**. Genes significant at 5% false discovery rate are included.
 * **The Epi25 collaborative** (Epi25 Collaborative, 2019), a whole-exome sequencing analysis of individuals with **epilepsy**.
 * **The Autism Sequencing Consortium** (Satterstrom et al., 2020), a whole-exome sequencing analysis of individuals with **autism spectrum disorder.**
 * The results of an **Open Targets project** (Bomba et al., 2022), a whole-exome sequencing analysis of individuals from the INTERVAL cohort testing for associations between rare coding variants and **blood metabolites**.
@@ -90,6 +93,8 @@ Gene burden data comprises gene–phenotype relationships observed in gene-level
 
 These associations are a result of collapsing rare variants in a gene into a single burden statistic and regress the phenotype on the burden statistic to test for the combined effects of all rare variants in that gene. The different collapsing methods inform about the filters used to select the set of qualifying variants, mostly based on their pathogenicity and frequency in the population.
 
+For SCHEMA2 and BipEx, each piece of evidence reports the more significant of the two case–control burden tests (protein-truncating variants, or protein-truncating plus damaging missense variants), with that test's odds ratio and confidence interval, and links to the gene's page in the study's results browser.
+
 **Data type**: Genetic association
 
 **Evidence scoring:** Scaled p-value from 0.25 (p = 1e-7) to 1 (p < 1e-17).
@@ -98,9 +103,10 @@ These associations are a result of collapsing rare variants in a gene into a sin
 
 <table data-full-width="false"><thead><tr><th width="331" align="center">Direction on Target (Gain of Function (GoF) / Loss of Function (LoF))</th><th align="center">Direction on Trait (Risk/Protective)</th></tr></thead><tbody><tr><td align="center">Assumption of all variants LoF</td><td align="center"><p>               Beta values &#x3C; 0 = Protective </p><p>   Beta values >0 = Risk</p></td></tr><tr><td align="center"></td><td align="center"><p>           Odds ratios &#x3C;1=Protective </p><p>Odds ratios>1 =Risk</p></td></tr></tbody></table>
 
-**Source:** [AstraZeneca PheWAS Portal](https://azphewas.com), [Genebass](https://app.genebass.org)
+**Source:** [AstraZeneca PheWAS Portal](https://azphewas.com), [Genebass](https://app.genebass.org), [SCHEMA browser](https://schema.broadinstitute.org), [BipEx browser](https://bipex.broadinstitute.org)
 
-**References:** [Wang, Q. et al, 2021](https://doi.org/10.1038/s41586-021-03855-y); [Backman, J.D. et al, 2021](https://doi.org/10.1038/s41586-021-04103-z); [K.K., Karczewski et al., 2022](https://www.medrxiv.org/content/10.1101/2021.06.19.21259117v4); [Zhou X. et al, 2022](https://www.nature.com/articles/s41588-022-01148-2), [Singh et al., 2022](https://rdcu.be/cPZP3); [Epi25 Collaborative, 2019](https://www.cell.com/ajhg/fulltext/S0002-9297\(19\)30207-1); [Satterstrom et al., 2020](https://www.sciencedirect.com/science/article/pii/S0092867419313984); [Bomba et al., 2022](https://www.cell.com/ajhg/fulltext/S0002-9297\(22\)00157-4); [Akbari, P., 2022](https://www.ncbi.nlm.nih.gov/pmc/articles/PMC9399235/); [Makarious et al., 2022](https://www.medrxiv.org/content/10.1101/2022.11.08.22280168v1.full.pdf); [Riveros-McKay et al., 2020](https://journals.plos.org/plosgenetics/article?id=10.1371/journal.pgen.1008605); [Soh et al., 2023](https://doi.org/10.1038/s41467-023-43726-w); [Jurgens et al., 2024](https://doi.org/10.1038/s41588-024-01894-5); [Palmer et al., 2026](https://doi.org/10.64898/2026.05.21.26353759); [Kim et al., 2026](https://www.nature.com/articles/s41588-026-02553-7)
+
+**References:** [Wang, Q. et al, 2021](https://doi.org/10.1038/s41586-021-03855-y); [Backman, J.D. et al, 2021](https://doi.org/10.1038/s41586-021-04103-z); [K.K., Karczewski et al., 2022](https://www.medrxiv.org/content/10.1101/2021.06.19.21259117v4); [Zhou X. et al, 2022](https://www.nature.com/articles/s41588-022-01148-2); [Epi25 Collaborative, 2019](https://www.cell.com/ajhg/fulltext/S0002-9297\(19\)30207-1); [Satterstrom et al., 2020](https://www.sciencedirect.com/science/article/pii/S0092867419313984); [Bomba et al., 2022](https://www.cell.com/ajhg/fulltext/S0002-9297\(22\)00157-4); [Akbari, P., 2022](https://www.ncbi.nlm.nih.gov/pmc/articles/PMC9399235/); [Makarious et al., 2022](https://www.medrxiv.org/content/10.1101/2022.11.08.22280168v1.full.pdf); [Riveros-McKay et al., 2020](https://journals.plos.org/plosgenetics/article?id=10.1371/journal.pgen.1008605); [Soh et al., 2023](https://doi.org/10.1038/s41467-023-43726-w); [Jurgens et al., 2024](https://doi.org/10.1038/s41588-024-01894-5); [Palmer et al., 2026](https://doi.org/10.64898/2026.05.21.26353759); [Kim et al., 2026](https://www.nature.com/articles/s41588-026-02553-7); [Sealock, J.M. et al, 2026](https://doi.org/10.64898/2026.09.18.752670) (preprint)
 
 ### ClinVar
 
@@ -289,6 +295,10 @@ Cancer Gene Census (CGC) is part of the Wellcome Sanger Institute Catalogue of S
 
 In the Platform, CGC evidence is aggregated at the target–disease level to provide a summary of all curated evidence supporting the involvement of a target with a particular cancer type.
 
+{% hint style="info" %}
+Due to updates to COSMIC database licensing, we have an agreement to use a version of the COSMIC Cancer Gene Census from our 22.02 Platform release which is available for commercial use. More current updates can be accessed on the COSMIC website, following their terms and conditions of use.
+{% endhint %}
+
 **Data type**: Somatic mutations
 
 **Evidence scoring**: Scoring is based on the [Cancer Gene Census tier system](https://cancer.sanger.ac.uk/census)
@@ -392,6 +402,8 @@ If knocking out a gene causes significant perturbation in the cell type, it migh
 
 **Evidence Scoring**: The Platform uses the linearised CRISPRbrain's assessment of statistical significance to assign a score, including hits from both the upper and lower end of the distribution
 
+Each piece of evidence also reports CRISPRbrain's per-gene phenotype score (the MAGeCK-iNC phenotype score) as `phenotypicConsequenceScore`.
+
 **Source**: [CRISPRbrain](https://crisprbrain.org/)&#x20;
 
 **Reference**: [Tian, R et al, 2021](https://www.nature.com/articles/s41593-021-00862-0)
@@ -428,7 +440,7 @@ In the Platform, any mutation or altered expression event affecting a different 
 
 The EMBL-EBI's Europe PMC enables access to a worldwide collection of life science publications and preprints from trusted sources. The Europe PMC data source aims to identify target–disease co-occurrences in the literature and provide an assessment on the confidence of the relationship. This pipeline uses deep-learning based Named Entity Recognition (NER) to identify gene/proteins and diseases when mentioned in the text, to later normalise them to the target or disease/phenotype entities in the Platform. All co-occurrences of both types of entities in the same sentence are considered evidence.
 
-In the Platform, a piece of Europe PMC evidence is the result of aggregating all co-occurrences of the same target and disease within the same publication.
+In the Platform, a piece of Europe PMC evidence is the result of aggregating all co-occurrences of the same target and disease within the same publication. Preprints are identified by their Europe PMC preprint identifier (`PPR…`).
 
 **Data type**: Literature
 
@@ -469,6 +481,10 @@ The genotype–phenotype associations made available by the International Mouse 
 The Wellcome Sanger Institute PhenoDigm is an algorithm aimed at capturing the similarity between a knockout mouse and the clinical manifestations (phenotype) of a human disease. The premise is that if a gene knock-out causes an equivalent phenotype in mouse, the human counterpart is likely to be related with the cause of the disease.
 
 It uses a semantic approach to map between clinical features observed in humans and mouse phenotype annotations. The phenotypic effects in mice are then mapped to phenotypes associated with human diseases. The matches are identified and a similarity score between a mouse model and a human disease is computed.
+
+{% hint style="info" %}
+IMPC evidence comes from [IMPC Data Release 25.0](https://www.mousephenotype.org/data/release). The phenotype calls, and the disease-model matches and evidence derived from them, reflect the annotation pipeline and Gross Pathology analysis of this IMPC release. See the [IMPC release notes](https://www.mousephenotype.org/data/release) for details.
+{% endhint %}
 
 **Data type**: Animal model
 

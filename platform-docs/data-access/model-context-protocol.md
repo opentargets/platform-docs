@@ -13,7 +13,7 @@ MCP Servers are part of a standardised interface for AI agents to interact with 
 * **Remote Server**: Connect directly to Open Targets hosted endpoint available in `https://mcp.platform.opentargets.org/mcp`
 * **Local Server:** Run a local MCP server using uvx or Docker
 
-More detailed information can be found in the [MCP server github repository](https://github.com/opentargets/open-targets-platform-mcp).
+More detailed information can be found in the [MCP server github repository](https://github.com/opentargets/platform-mcp).
 
 Claude provides [a detailed tutorial](https://claude.com/resources/tutorials/using-the-open-targets-connector-in-claude) on how to add the MCP as a connector.
 
