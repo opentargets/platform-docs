@@ -4,6 +4,226 @@ description: Summary of release highlights for the Open Targets Platform
 
 # Release notes
 
+## 26.12
+
+#### **Release date**
+
+3 December 2026
+
+#### **Contents**
+
+* [Data updates](release-notes.md#id-26.12-data-updates)
+* [New product features](release-notes.md#id-26.12-new-product-features)
+* [Pipeline and technical improvements](release-notes.md#id-26.12-pipeline-and-technical-improvements)
+* [Public data source versions](release-notes.md#id-26.12-public-data-source-versions)
+* [Dataset & schema changes](release-notes.md#id-26.12-dataset-and-schema-changes)
+* [API changes](release-notes.md#id-26.12-api-changes)
+
+### Data updates <a href="#id-26.12-data-updates" id="id-26.12-data-updates"></a>
+
+#### Genetics <a href="#id-26.12-genetics" id="id-26.12-genetics"></a>
+
+**Credible sets on the Gentropy v4 model** ([#4217](https://github.com/opentargets/issues/issues/4217)). Credible sets are now published in two datasets: `credible_set`, one row per set with the set's own properties, and the new `credible_set_variant`, one row per set and variant (141 million rows). Every published variant is a member of its set.
+
+* **Three effect sizes per variant** ([#4137](https://github.com/opentargets/issues/issues/4137)). Each variant reports the effect as the source gives it (`reportedBeta`), the effect from fine-mapping conditional on the other signals in the locus (`conditionalBeta`), and a new **rescaled effect size** (`rescaledAbsBeta`, `rescaledStandardError`, `rescaledDirection`) on one scale, comparable across studies and sources.
+* **Replication flag** ([#3999](https://github.com/opentargets/issues/issues/3999)). A credible set whose lead variant is also found in an independent study is flagged `Lead variant is replicated in an independent study`.
+* **Confidence as a level.** `confidence` is now a number from 0 to 4: 4 = SuSiE with in-sample LD, 3 = SuSiE with out-of-sample LD, 2 = PICS from summary statistics, 1 = PICS from a top hit, 0 = unknown. Trans-QTLs are now marked with a quality-control flag.
+
+**Locus-to-gene (L2G) retrained** ([#3783](https://github.com/opentargets/issues/issues/3783)). L2G is trained on a new gold standard built from the **effector gene list**: the targets of approved and pre-approval drugs from clinical precedence, high-confidence rare-variant evidence and the curated OTG gold standard, matched to replicated credible sets. Repeated credible sets for the same association are down-weighted so that well-studied associations don't dominate training. L2G predictions grow from 3.29M to 3.90M, and GWAS credible-set evidence by 18%.
+
+**Functional genomics (molecular QTL).** **eQTL Catalogue release 8** ([#4611](https://github.com/opentargets/issues/issues/4611)) and **FinnGen multiome single-cell eQTLs** ([#4561](https://github.com/opentargets/issues/issues/4561)) add **~1.2M molQTL credible sets** (molQTL total → 4.42M):
+
+| Dataset | Studies | Credible sets |
+| --- | ---: | ---: |
+| **MacroMap** (new): stimulated macrophages | 249,856 | 258,983 |
+| **INTERVAL RNA** (new, incl. WGS) | 102,955 | 176,534 |
+| **FinnGen multiome** (new): single-cell eQTLs | 119,105 | 166,028 |
+| **AFR_LCL** (new) | 99,782 | 138,275 |
+| **Nassiri 2025** (new) | 73,909 | 80,421 |
+| **GAinS** (new) | 52,164 | 60,309 |
+
+* eQTL Catalogue r8 also adds DICE and Natri 2024, reannotates Cytoimmgen, DICE, Nathan 2022, OneK1K, Perez 2022 and Randolph 2021, and expands splicing QTLs across existing projects (sQTL credible sets 0.84M → 1.39M).
+* GTEx v10, MAGE and IBDverse, introduced in 26.09, are now served from eQTL Catalogue r8. Their project identifiers change to `GTEx_v10`, `MAGE` and `IBDverse`.
+* Single-cell eQTL credible sets nearly triple (124k → 353k).
+
+**GWAS Catalog refresh** ([#4677](https://github.com/opentargets/issues/issues/4677)). The 29 October 2026 GWAS Catalog release adds **2,670 study accessions** from **110 new publications** (GWAS Catalog studies → 165,830), harmonised and fine-mapped with PICS. No new GWAS Catalog credible sets were fine-mapped with SuSiE in this release; they will be added in the next release. The update includes a fibromyalgia GWAS of 2.5 million individuals, the first GWAS evidence for fibromyalgia in the Platform.
+
+**Multiple sclerosis GWAS evidence restored** ([#4573](https://github.com/opentargets/issues/issues/4573)). In 26.09, multiple sclerosis was merged into "multiple sclerosis symptom measurement", so its GWAS evidence sat on the measurement term. Disease merges now keep diseases and measurements apart, and multiple sclerosis (`MONDO_0005301`) has 2,035 GWAS evidence records across 890 targets.
+
+**New gene burden evidence** ([#4577](https://github.com/opentargets/issues/issues/4577)).
+
+* **SCHEMA2** (schizophrenia): 40 genes at 5% FDR, replacing the gene list from the 2022 SCHEMA publication.
+* **BipEx** (bipolar disorder): 33 genes at 5% FDR.
+
+Each record reports the more significant of the protein-truncating and protein-truncating + missense tests, and links to the gene in the study's browser.
+
+**Variant annotation and GPN-Star** ([#4609](https://github.com/opentargets/issues/issues/4609)). The variant index adds **GPN-Star** variant-effect scores, a genomic language model that scores non-coding as well as coding variants: 7.39M variants (86.8%) and 93.5% of GWAS variants with a posterior probability ≥ 0.5. Variant consequences are now computed with [fastVEP](https://github.com/Huang-lab/fastVEP) on Ensembl 116. With it come four fixes:
+
+* LOFTEE read the GRCh37 ancestral sequence with GRCh38 coordinates, labelling about 37,000 loss-of-function variants as low confidence ([#4632](https://github.com/opentargets/issues/issues/4632)).
+* GERP was not the maximum over the span for many indels ([#4633](https://github.com/opentargets/issues/issues/4633)).
+* AlphaMissense was missing for transcripts with a two-digit version ([#4639](https://github.com/opentargets/issues/issues/4639)) and for all mitochondrial variants ([#4640](https://github.com/opentargets/issues/issues/4640)), and now also scores non-canonical isoforms ([#4342](https://github.com/opentargets/issues/issues/4342)).
+* The always-empty per-transcript `siftPrediction` and `polyphenPrediction` fields are removed. SIFT scores remain in the variant effect predictions.
+
+**Mouse models (IMPC).** IMPC [Data Release 25.0](https://www.mousephenotype.org/data/release) (16 November 2026) updated its annotation pipeline and its Gross Pathology analysis. The disease-model matches the Platform uses fell accordingly, and IMPC evidence falls from 6.91M to 0.89M records. This accounts for nearly all of the change in direct target–disease associations in this release (7.23M → 4.37M).
+
+#### Drugs and clinical candidates <a href="#id-26.12-drugs-and-clinical-candidates" id="id-26.12-drugs-and-clinical-candidates"></a>
+
+26.12 continues our work on drug and clinical candidate annotation, which brought the clinical mining pipeline (26.03), LLM-based trial extraction (26.06) and trial sponsors and approval years (26.09). More updates will follow in 2027.
+
+**Mechanisms of action for clinical candidates** ([#4660](https://github.com/opentargets/issues/issues/4660)). ChEMBL curation covers approved drugs well and clinical candidates poorly. 26.12 adds **2,434 electronically inferred mechanisms of action** for **2,024 parent drugs** that have no ChEMBL mechanism.
+
+* **How they are made.** Anthropic's **Claude Opus 5.5** reads trial registrations and the literature, and every mechanism quotes the sentence that names its target, mapped to Ensembl. At confidence ≥ 0.80, the predictions match ChEMBL's curated mechanisms 96–97% of the time.
+* **How they are labelled.** They carry `curation = "electronic"` (ChEMBL mechanisms are `manual`) and reference the NCT ids or PMIDs they come from. The mechanism of action widget shows the curation type. Approved drugs are left to ChEMBL.
+* **Effect.** Parent drugs in clinical development with a mechanism rise from **36% to 66%**. Electronic mechanisms feed clinical precedence evidence and associations as curated ones do, supporting 5,243 target–disease pairs on their own.
+
+**Clinical trial extraction.** Drug–indication extraction from ClinicalTrials.gov now runs on Anthropic's **Claude Haiku 5.5** and keeps only the drug–indication pairs that a trial tests, so background therapies no longer count. OpenAI is no longer used. Clinical reports fall from 289,954 to 237,073.
+
+**Clinical evidence and clinical stage** ([#4645](https://github.com/opentargets/issues/issues/4645)).
+
+* **FDA approvals from Drugs@FDA**, alongside EMA, PMDA and TTD.
+* **Observational studies** stay in the clinical reports but are flagged and excluded from clinical evidence, indications and targets ([#4486](https://github.com/opentargets/issues/issues/4486)). Single-drug prevention trials now count as clinical evidence.
+* **Maximum clinical stage** rolls up from a drug's salts and forms to the parent drug ([#4662](https://github.com/opentargets/issues/issues/4662)). Indications are not rolled up. ATC references no longer set a drug as approved on their own ([#4682](https://github.com/opentargets/issues/issues/4682)), and Phase 4 trials of unapproved drugs no longer make a drug approved.
+* **Curated indication corrections**: ChEMBL indications that their DailyMed labels do not support are removed, EMA indications are corrected against the therapeutic indication, and TTD clinical stages and links are corrected.
+
+**New `chembl_bioactivity` dataset.** ChEMBL 37 measurements of molecules against human protein targets, with a pChEMBL value from binding and functional assays, mapped to targets and, where possible, Platform drugs. It covers any tested molecule, not only drugs: 2.76M measurements, 4,919 targets and 1.14M molecules, 7,716 of them Platform drugs. It is available from the downloads page and will power new features in 2027.
+
+#### Other data updates <a href="#id-26.12-other-data-updates" id="id-26.12-other-data-updates"></a>
+
+* **STRING v12.5** ([#4649](https://github.com/opentargets/issues/issues/4649)). STRING interactions now come from v12.5 (10.6M interactions).
+* **RNAcentral** ([#4663](https://github.com/opentargets/issues/issues/4663)). Targets and transcripts carry RNAcentral cross-references, and target pages link to RNAcentral ([#4668](https://github.com/opentargets/issues/issues/4668)).
+* **Disease mapping** ([#4576](https://github.com/opentargets/issues/issues/4576), [#4686](https://github.com/opentargets/issues/issues/4686)). The disease mapping shared by literature, clinical reports and the evidence datasources is both stricter and more complete:
+  * An acronym maps to a disease only with supporting context or an allowlist entry, under each source's own rule.
+  * Labels that match nothing are retried in American spelling and without a bracketed acronym (e.g. "haemophilia B", "oesophageal cancer", "coronavirus disease 2019 (covid-19)"). This mostly helps sources written in British English, such as TTD.
+  * A negation stays with the word it negates, so "non-squamous non-small cell lung cancer" no longer maps to the disease it excludes.
+
+  Literature evidence loses false associations, and more clinical indications find their disease.
+* **Ontologies.** Alignment to EFO 3.95, MONDO (October 2026), HPO (September 2026) and Uberon (October 2026); 46,288 diseases and phenotypes.
+* **COSMIC Cancer Gene Census** ([#4536](https://github.com/opentargets/issues/issues/4536)). Due to updates to COSMIC database licensing, we have an agreement to use a version of the COSMIC Cancer Gene Census from our 22.02 Platform release which is available for commercial use. This consequently has resulted in 19% less somatic evidence, however we are actively exploring alternative open resources and would love to hear your suggestions.
+
+### New product features <a href="#id-26.12-new-product-features" id="id-26.12-new-product-features"></a>
+
+* **New Platform API** ([#4355](https://github.com/opentargets/issues/issues/4355)). The Platform runs on a new GraphQL API, written in Rust and served from ClickHouse. Tables across the Platform now page, sort and search on the server, so large tables such as Europe PMC evidence and credible set variants open without loading every row ([#4596](https://github.com/opentargets/issues/issues/4596)). The previous API is retired with this release; see [API changes](release-notes.md#id-26.12-api-changes).
+* **Genome browser**. New genome browser widgets on target and variant pages show the genomic context around a gene or variant.
+* **Gene set enrichment analysis (GSEA)**. GSEA joins the **Analysis tools**: from an associations page, the **Analysis** menu runs GSEA on the associated targets, using the new `gene_sets` dataset (24,439 gene sets).
+* **Downloads page**: a network view shows how the datasets connect, and datasets can be added to a basket.
+* **Drug pages**: the mechanism of action widget shows whether a mechanism is curated or electronic, clinical report sources include Drugs@FDA and ClinicalTrials.gov, and the clinical report details show more of each report: the source with its data provider (e.g. ClinicalTrials.gov via AACT), the record type, the number of trial arms, and trial literature grouped into results and background.
+
+### Pipeline and technical improvements <a href="#id-26.12-pipeline-and-technical-improvements" id="id-26.12-pipeline-and-technical-improvements"></a>
+
+26.12 is built by a deterministic, resilient and modern pipeline ([#4575](https://github.com/opentargets/issues/issues/4575)). The same configuration gives the same environment every time, and the release no longer depends on third-party services while it runs. The full release run completed in about two hours, with no retries.
+
+* **Pinned environments.** Lockfiles are installed exactly, and Dataproc and boot images, models and L2G hyperparameters are pinned per release ([pipeline#141](https://github.com/opentargets/pipeline/pull/141), [#145](https://github.com/opentargets/pipeline/pull/145), [#123](https://github.com/opentargets/pipeline/pull/123), [#150](https://github.com/opentargets/pipeline/pull/150)).
+* **No third-party APIs on the critical path.** OpenAI is removed from the release run ([pipeline#153](https://github.com/opentargets/pipeline/pull/153)), Hugging Face models are staged with the release ([#150](https://github.com/opentargets/pipeline/pull/150)), clinical models run before the release rather than during it ([#214](https://github.com/opentargets/pipeline/pull/214)), and variant annotation runs fastVEP in a single step, replacing Ensembl VEP on Google Batch ([#246](https://github.com/opentargets/pipeline/pull/246)).
+* **Current frameworks.** Spark 4.1 on Dataproc 3.0, Python 3.12, pandas 3, polars 2 and Airflow 3.3 ([pipeline#134](https://github.com/opentargets/pipeline/pull/134), [#135](https://github.com/opentargets/pipeline/pull/135), [#132](https://github.com/opentargets/pipeline/pull/132), [#127](https://github.com/opentargets/pipeline/pull/127)).
+* **One codebase for the transformations.** Most transformation steps moved from PySpark to polars, each checked against the previous output (e.g. [pipeline#178](https://github.com/opentargets/pipeline/pull/178), [#195](https://github.com/opentargets/pipeline/pull/195), [#217](https://github.com/opentargets/pipeline/pull/217), [#343](https://github.com/opentargets/pipeline/pull/343)). Study and credible-set validation, the variant index and L2G moved from Gentropy into the pipeline ([#205](https://github.com/opentargets/pipeline/pull/205), [#206](https://github.com/opentargets/pipeline/pull/206), [#106](https://github.com/opentargets/pipeline/pull/106)), and colocalisation runs three times faster ([#330](https://github.com/opentargets/pipeline/pull/330)).
+* **Data models as the contract.** A `datamodels` package declares every output dataset and validates it at every step ([pipeline#218](https://github.com/opentargets/pipeline/pull/218), [#357](https://github.com/opentargets/pipeline/pull/357)).
+* **Variant annotation export.** The VEP export is bgzipped and tabix-indexed, with GWAS and QTL columns split ([pipeline#296](https://github.com/opentargets/pipeline/pull/296)).
+
+### Public data source versions <a href="#id-26.12-public-data-source-versions" id="id-26.12-public-data-source-versions"></a>
+
+| Source | Version |
+|---|---|
+| AACT (ClinicalTrials.gov) | 2026-11-03 monthly archive |
+| Cell Ontology | 2026-06-08 |
+| ChEMBL | 37 |
+| ClinGen | 2026-11-17 |
+| COSMIC Cancer Gene Census | 2022-01-19 (22.02 release version) |
+| DepMap | 2026Q3 |
+| Drugs@FDA (openFDA) | 2026-11-16 |
+| EFO | 3.95.0 |
+| EMA medicines report | 2026-11-03 |
+| Ensembl | 116 |
+| eQTL Catalogue | r8 |
+| EVA / ClinVar | 2026-07-23 |
+| Expression Atlas | 2025-07-14 |
+| FinnGen | R12 |
+| FinnGen multiome | v1 |
+| Gene burden: BipEx | 2026-08-07 |
+| Gene burden: SCHEMA2 | 2026-07-15 |
+| gnomAD | 4.1.2 (constraint) |
+| GTEx (baseline) | 11 |
+| GWAS Catalog | 2026-10-29 |
+| HPO | 2026-09-01 |
+| IMPC | Data Release 25.0 |
+| IntAct | 2026-11-10 |
+| IntOgen | 2024.06 |
+| MONDO | 2026-10-06 |
+| Open Targets Curation | 26.11.5 |
+| Orphanet | 2026-06-23 |
+| PMDA approved drugs list | April 2004 to February 2026 |
+| Probes & Drugs | 01_2026 |
+| Reactome | v95 (2026-01-19) |
+| STRING | 12.5 |
+| TTD (Therapeutic Target Database) | 10.1.01 (2024-03-30) |
+| Uberon | 2026-10-01 |
+| UniProt / HGNC / NCBI Gene / Gene Ontology | rolling (current release) |
+
+### Dataset & schema changes <a href="#id-26.12-dataset-and-schema-changes" id="id-26.12-dataset-and-schema-changes"></a>
+
+Dataset- and field-level changes in the published data outputs (26.09 → 26.12). Diff key: `+` added · `−` removed · `~` type/shape change. Row counts are from the 26.12 release.
+
+**New datasets**
+
+| Dataset | Rows | Notes |
+|---|--:|---|
+| `output/credible_set_variant` | 141,034,156 | One row per credible set and variant: p-value, reported, conditional and rescaled effects, posterior probability, log Bayes factor, r², QC flags. Replaces the nested `credible_set.locus` and `ldSet`. |
+| `output/chembl_bioactivity` | 2,755,480 | ChEMBL bioactivities per target and molecule, mapped to Platform drugs where possible. |
+| `output/gene_sets` | 24,439 | Gene sets with source, category, parent sets and members; used by GSEA. |
+| `output/pharmacovigilance` | 118,060 | **Renamed** from `openfda_significant_adverse_drug_reactions`, same columns. |
+
+**Removed:** `output/openfda_significant_adverse_drug_reactions` (renamed to `pharmacovigilance`).
+
+**Changed datasets**
+
+* `output/credible_set` — rebuilt on the Gentropy v4 model ([#4217](https://github.com/opentargets/issues/issues/4217)) (**breaking**):
+  `~ studyLocusId → id`; `~ variantId → leadVariantId`; `~ finemappingMethod → fineMappingMethod`;
+  `~ credibleSetlog10BF → logBayesFactor` (now a natural log); `~ confidence: string → int8` (0–4);
+  `− position, region, zScore, subStudyDescription, credibleSetIndex`; the lead variant's statistics, `locus`
+  and `ldSet` move to `credible_set_variant`; `− isTransQtl` (now a `qualityControls` flag);
+  `fineMappingMethod` value `SuSie → SuSiE`; `qualityControls` gains `Lead variant is replicated in an independent study`,
+  `Trans QTL` and `Study does not have population annotation to resolve LD`, and loses `Study has quality control flag(s)`;
+  the PIP-sum flag moves to the variant as `ABNORMAL_PIP`.
+* `output/colocalisation` — `~ leftStudyLocusId / rightStudyLocusId → leftLocusId / rightLocusId`.
+* `output/l2g_prediction` — `~ studyLocusId → credibleSetId`.
+* `output/evidence_gwas_credible_sets` — no column change, but `studyLocusId` now holds the v4 credible set id, so credible set and evidence ids differ from 26.09.
+* `output/variant` — `transcriptConsequences − siftPrediction, − polyphenPrediction`; new consequences `SO_0001626` (incomplete terminal codon) and `SO_0002019` (start retained).
+* `output/transcript` — `+ dbXrefs` (RNAcentral cross-references).
+* `output/drug_mechanism_of_action` — `+ curation` (`manual` / `electronic`); new `targetType` value `other`.
+* `output/evidence_crispr_screen` — `~ log2FoldChangeValue → phenotypicConsequenceScore`.
+* `output/study` — `projectId` values renamed: `GTEx-v10 → GTEx_v10`, `OTAR2057_IBDverse → IBDverse`, `OTAR3087_MAGE → MAGE`; 12 new projects.
+
+**Encoding-only changes.** Datasets now built with polars store `string` as `large_string` and `list` as `large_list` (39 output and view datasets, including `target`, `study`, the evidence datasets and `interaction`); `credible_set.chromosome`, `studyType` and `fineMappingMethod` are dictionary-encoded. Logical types and values are unchanged.
+
+### API changes (GraphQL) <a href="#id-26.12-api-changes" id="id-26.12-api-changes"></a>
+
+26.12 is served by a new GraphQL API ([#4355](https://github.com/opentargets/issues/issues/4355)), and **the previous API is retired with this release**. The new schema is not backwards compatible: queries written for 26.09 need updating. A migration guide is available on the [Open Targets Community](https://community.opentargets.org/) <!-- TODO: link the community post -->.
+
+* **Pagination, sorting and search on the server.** List fields and table views take offset pagination, with sort and search arguments, in place of cursors.
+  * Fields that took `size` and `cursor` (e.g. `evidences`, `literatureOcurrences`) take `page: { index, size }` and no longer return a `cursor`. The input type `Pagination` is renamed `Page`.
+  * Lists are returned as pages (`{ count rows }`) with a `page` argument, including the root `targets`, `diseases` and `drugs` queries and fields such as `Target.mousePhenotypes`, `Target.depMapEssentiality`, `Target.transcripts`, `Drug.drugWarnings`, `pharmacogenomics` and `similarEntities`.
+* **Associations** (`Disease.associatedTargets`, `Target.associatedDiseases`): `orderByScore` → `sort: { key, direction }`; `datasources` → `datasourcePolicyOverrides` (`{ id, policy: { weight, required, propagate } }`); `enableIndirect` → `indirectWeight` (0 to 1).
+* **Credible sets** follow the Gentropy v4 model:
+  * `credibleSet(studyLocusId:)` → `credibleSet(credibleSetId:)`; `credibleSets(studyLocusIds:)` → `credibleSets(credibleSetIds:)`.
+  * `CredibleSet.studyLocusId` → `credibleSetId`; `variant` → `leadVariant` (+ `leadVariantId`); `position` → `leadPosition`.
+  * Lead statistics renamed `leadPValueMantissa`, `leadPValueExponent` (now nullable), `leadBeta`, `leadStandardError`, `leadEffectAlleleFrequency`, `leadSampleSize`.
+  * `finemappingMethod: String` → `fineMappingMethod: FineMappingMethod!` (`PICS`, `SUSIE`, `SUSIE_INF`); `credibleSetlog10BF` → `logBayesFactor` (natural log); `confidence` is an `Int` from 0 to 4.
+  * `locusStart` and `locusEnd` are non-null, with a new `locusSize`.
+  * Removed: `region`, `zScore`, `subStudyDescription`, `credibleSetIndex`, `ldSet`, `qtlGeneId`.
+  * `Locus`: `logBF` → `logBayesFactor`; `beta`, `standardError` → `reportedBeta`, `reportedStandardError`; `is95CredibleSet` and `is99CredibleSet` removed (every variant is in the set); new `effectAlleleFrequency`, `sampleSize`, `conditionalBeta`, `conditionalStandardError`, `rescaledAbsBeta`, `rescaledStandardError`, `rescaledDirection`, `qualityControls`.
+* **Colocalisation**: `studyLocusId`, `otherStudyLocusId`, `otherStudyLocus` → `credibleSetId`, `otherCredibleSetId`, `otherCredibleSet`; `betaRatioSignAverage` is nullable.
+* **L2G predictions**: `studyLocusId` → `credibleSetId`.
+* **Credible set table views** (`credibleSetsView` on `Study`, `Target` and `Variant`): `studyLocusId` → `credibleSetId`; `FINEMAPPING_METHOD` → `FINE_MAPPING_METHOD` in sort and search fields; `CONFIDENCE` sorts by level; `VariantCredibleSetsSearchField.STUDY_LOCUS_ID` → `CREDIBLE_SET_ID`.
+* **Evidence**: `evidences` no longer takes `enableIndirect`; `log2FoldChangeValue` removed (use `phenotypicConsequenceScore` for CRISPR screens); `geneticInteractionFDR`, `metaTotal`, `pubMedCentralIds` and `validationReadouts` removed; `variantFunctionalConsequenceFromQtlId` → `variantFunctionalConsequenceFromQtl`.
+* **Variants**: `id` → `variantId`; `enhancerToGenes` → `enhancerToGene`; `siftPrediction` and `polyphenPrediction` removed from transcript consequences.
+* **Studies**: the `studies` query takes `studyIds` (a list) instead of `studyId`.
+* **Targets**: `proteinCodingCoordinates` removed from `Target` (still on `Variant`).
+* **Diseases**: `directLocations`, `indirectLocations` and `otarProjects` removed; `directLocationIds` and `indirectLocationIds` remain.
+* **Literature**: `literatureOcurrences` returns `stats { earliestPubDate }` in place of `earliestPubYear` and `filteredCount`.
+* **Gene Ontology**: the `geneOntologyTerms` query is removed; GO terms are on `Target.geneOntology`.
+* **Mechanisms of action**: new `curation` field (`manual` or `electronic`).
+* **Adverse events**: `adverseEvents.criticalValue` → `adverseEvents.stats.criticalValue`; `Drug.adverseEvents` is served from the `pharmacovigilance` dataset.
+* **Types**: some type names change (e.g. `AssociatedTargets` → `TargetAssociationPage`, `L2GPrediction` → `L2Gprediction`), `Long` values are now `Int`, and many list fields are non-null.
+
 ## 26.09
 
 #### **Release date**
