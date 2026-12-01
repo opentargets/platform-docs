@@ -4,26 +4,9 @@ To support more complex and systematic queries, we provide all datasets as data 
 
 A list of all datasets is available in the [Platform Data Downloads](https://platform.opentargets.org/downloads) page.
 
-## Downloads page
+## Datasets page
 
-The downloads page shows every dataset in the release, with its description, its **Schema** and the ways to **Access data**. You can search the datasets by name, identifier or description, and filter them by category. Two views are available from the **Cards | Network** switch:
-
-* **Cards** lists the datasets as cards.
-* **Network** shows how the datasets connect. Each dataset is a node, and datasets are stacked in one column per category (e.g. Target, Disease, Drug, Genetics). A line links two datasets when one references the other, for example through a shared target, disease or drug identifier. The most connected categories sit in the centre. Select a dataset to highlight its direct connections and open a panel listing them, which you can filter and expand by category.
-
-<figure><img src="../.gitbook/assets/downloads-network-overview.png" alt="Network view of the downloads page"><figcaption><p>Network view of the downloads page</p></figcaption></figure>
-
-<figure><img src="../.gitbook/assets/downloads-network-credible-set.png" alt="A selected dataset with its connected datasets" width="375"><figcaption><p>A selected dataset with its connected datasets</p></figcaption></figure>
-
-### Building a data bundle
-
-To download several datasets at once, add them to your bag:
-
-1. Use **Add to bag** on a dataset card, or on a dataset in the network view. From the network view, you can also add all the connections of a dataset in a category with **+ Add all**, and **+ Add all to bag** adds every dataset that matches your search and filters.
-2. Open the bag (**Your data bundle**) from the toolbar. It lists the file location of each dataset, and you can remove datasets or empty the bag.
-3. Copy the access script for all the datasets in the bag, for the Google Cloud CLI, AWS CLI, rsync or wget.
-
-In the network view, the **Bag** option shows only the datasets in your bag and the connections between them. The bag is kept in your browser, so it is still there when you come back to the page.
+The [Datasets page](https://platform.opentargets.org/downloads) shows every dataset in the release, with its description, its **Schema** and the ways to **Access data**. You can search and filter the datasets, see how they connect in the **Network** view, and collect several datasets in your data bag to download them with one script. See the [Datasets page guide](download-datasets-page-guide.md) for a walkthrough.
 
 All Platform **datasets** are available as a distributed collection of data. This implies that for each dataset, there will be a directory with a list of partitioned files. Currently, we produce our datasets in Parquet. This formats allow us to expose nested information in a machine-readable way.&#x20;
 

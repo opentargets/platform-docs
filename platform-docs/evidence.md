@@ -295,9 +295,7 @@ Cancer Gene Census (CGC) is part of the Wellcome Sanger Institute Catalogue of S
 
 In the Platform, CGC evidence is aggregated at the target–disease level to provide a summary of all curated evidence supporting the involvement of a target with a particular cancer type.
 
-{% hint style="info" %}
-Due to updates to COSMIC database licensing, we have an agreement to use a version of the COSMIC Cancer Gene Census from our 22.02 Platform release which is available for commercial use. More current updates can be accessed on the COSMIC website, following their terms and conditions of use.
-{% endhint %}
+Due to updates to COSMIC database licensing, we have an agreement to use a version of the COSMIC Cancer Gene Census from our 22.02 Platform release which is [available for commercial use](licence/). More current updates can be accessed on the [COSMIC website](https://cancer.sanger.ac.uk/cosmic), following their terms and conditions of use.
 
 **Data type**: Somatic mutations
 

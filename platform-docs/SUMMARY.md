@@ -43,6 +43,7 @@
   * [Genome browser](web-interface/genome-browser.md)
 * [Data and code access](data-access/README.md)
   * [Download datasets](data-access/datasets.md)
+  * [Datasets page guide](data-access/download-datasets-page-guide.md)
   * [Platform datasets on AWS](data-access/platform-datasets-on-aws.md)
   * [Google BigQuery](data-access/google-bigquery.md)
   * [GraphQL API](data-access/graphql-api.md)
