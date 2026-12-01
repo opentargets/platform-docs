@@ -71,9 +71,9 @@ The L2G model is trained based on prior knowledge of gene-trait associations col
 
 #### **Effector gene list**
 
-The **effector gene list (EGL)** represents the set of biologically validated gene-trait associations. This list is derived from several sources:
+The **effector gene list (EGL)** represents the set of biologically validated gene-trait associations: disease–gene pairs with strong independent evidence that the gene causes the disease. The EGL and the training set are rebuilt in every release from that release's data. The EGL is derived from several sources:
 
-1. Manually curated [gold standards](https://github.com/opentargets/genetics-gold-standards) (“medium” and “high” confidence) from OTG 22.10.
+1. Manually curated [gold standards](https://github.com/opentargets/genetics-gold-standards) (“medium” and “high” confidence) from OTG 22.10, with updated disease identifiers.
 2. Gene-indication pairs for the targets of approved drugs, from the [clinical precedence](../evidence.md) evidence of the same Open Targets Platform release (approved or pre-approval clinical stage).
 3. Gene-disease or phenotype pairs with evidence score ≥ 0.91 from [ClinVar](https://platform-docs.opentargets.org/evidence#clinvar), [Genomics England PanelApp](https://platform-docs.opentargets.org/evidence#genomics-england-panelapp), [ClinGen](https://platform-docs.opentargets.org/evidence#clingen), [Gene2Phenotype](https://platform-docs.opentargets.org/evidence#gene2phenotype), [Orphanet](https://platform-docs.opentargets.org/evidence#orphanet) and [UniProt](https://platform-docs.opentargets.org/evidence#uniprot-variants) (variants and literature) from the same Open Targets Platform release.
 
@@ -87,21 +87,27 @@ The training set is built from the GWAS credible sets that include an EGL gene i
 2. Only protein-coding genes.
 3. Credible sets with more than two positives are removed.
 4. Known effector genes located 500 kb or more from the lead variant of the credible set are excluded from the positives.
-5. Credible sets sharing identical positive feature profiles (lead variant, gene, diseases and functional genomics features) are collapsed into one.
+5. When several credible sets for the same disease have the same lead variant, the same positive genes and the same feature values, only one of them is kept.
 
 #### **Negatives**
 
 All other protein-coding genes in the credible set neighbourhood are classified as negatives as long as they don't have a high-confidence functional interaction (STRING score threshold of 0.8) with a positive gene in the same locus.
 
+#### **Training and test split**
+
+A fixed set of test genes is used in every release. A credible set goes to the test set if all of its positive genes are test genes, and to the training set if it has no test gene. Credible sets with positive genes on both sides are dropped, so no positive gene is shared between training and testing.
+
+The labelled training set and the two splits are saved with each release in `intermediate/`: `l2g_training_set` holds the labelled set, `l2g_train_split` and `l2g_test_split` hold the splits, and `l2g_train_test_split_stats.json` holds the split counts.
+
 #### **Repeated credible sets**
 
-The same association is often fine-mapped in many studies, so the training set can contain many near-identical credible sets for the same association. Each credible set is assigned to an association unit (its lead variant and positive genes), and credible sets are weighted during training by min(1, √(5 / n)), where n is the number of credible sets in the unit. Units of up to five credible sets keep their full weight, and larger units are gently down-weighted: a unit of 50 credible sets counts about three times as much as a single credible set, not 50 times.
+The same association is often fine-mapped in many studies, so the training set can contain many near-identical credible sets for the same association. Each credible set is assigned to an association unit (its lead variant and positive genes), and credible sets are weighted during training by min(1, √(5 / n)), where n is the number of credible sets in the unit. Units of up to five credible sets keep their full weight, and larger units are gently down-weighted: in a unit of 20 credible sets, each one has a weight of 0.5.
 
 ## The L2G model
 
 📖 [Gentropy](https://opentargets.github.io/gentropy/python_api/methods/l2g/model/)
 
-The Locus-to-Gene model is trained for every data release using the training set and feature matrix. Similarly to Mountjoy _et al._, the model is a gradient-boosting classifier, implemented with [XGBoost](https://xgboost.readthedocs.io/). The model hyperparameters are pinned for each release, and the performance is assessed on a held-out set of credible sets before the final model is trained on the full training set.
+The Locus-to-Gene model is trained for every data release using the training set and feature matrix. Similarly to Mountjoy _et al._, the model is a gradient-boosting classifier, implemented with [XGBoost](https://xgboost.readthedocs.io/). The model hyperparameters are pinned for each release. The model is first trained on the training split and evaluated on the test split. The test results are saved with the model in `etc/model/locus_to_gene_model/metrics.json`: average precision, AUROC, precision, recall and confusion counts, each reported unweighted, with the training weights, and with each association counted once. The model is then retrained on the full labelled set (training and test together) and used for the release. It is saved in the same folder as `classifier.skops`.
 
 {% embed url="https://huggingface.co/opentargets/models" %}
 
