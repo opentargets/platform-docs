@@ -9,7 +9,7 @@ There are a variety of ways to access our data, depending on user needs.
 For queries about a **single entity or target-disease association**, we recommend that you use:
 
 * Our intuitive [web interface](../web-interface/) with data tables and data visualisations that can be downloaded/exported in multiple formats, including TSV and JSON. The export functionality on the [Associations on the Fly](../web-interface/associations-on-the-fly.md) and [Target Prioritisation](../web-interface/target-prioritisation.md) pages downloads either the entire dataset view or a customised view, including custom control changes, a subset of data types (aggregations) or data from pinned targets only.
-* Our robust [GraphQL API](graphql-api.md) with endpoints that can be accessed with the programming language of your choice and an [interactive playground](https://api.platform.opentargets.org/api/v4/graphql) where you can try out sample queries.
+* Our robust [GraphQL API](graphql-api.md) with endpoints that can be accessed with the programming language of your choice and an [interactive playground](https://api.platform.opentargets.org/graphql) where you can try out sample queries.
 
 For more **complex, systematic queries**, we recommend that you use:
 

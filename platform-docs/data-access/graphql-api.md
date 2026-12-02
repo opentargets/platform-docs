@@ -1,11 +1,11 @@
 # GraphQL API
 
-The Open Targets Platform GraphQL API — available at [https://api.platform.opentargets.org/api/v4/graphql](https://api.platform.opentargets.org/api/v4/graphql) — gives language-agnostic access to our data, along with other key benefits:
+The Open Targets Platform GraphQL API — available at [https://api.platform.opentargets.org/graphql](https://api.platform.opentargets.org/graphql) — gives language-agnostic access to our data, along with other key benefits:
 
 1. You can construct a query that returns only the fields that you need
 2. You can build graphical queries that traverse a data graph through resolvable entities and this reduces the need for multiple queries
-3. You can open the [GraphQL API playground](https://api.platform.opentargets.org/api/v4/graphql) in your browser, with built-in documentation and schema showing required and optional parameters
-4. You can view the [schema](https://api.platform.opentargets.org/api/v4/graphql/schema) that shows the available fields for each object along with a description and data type attribute
+3. You can open the [GraphQL API playground](https://api.platform.opentargets.org/graphql) in your browser, with built-in documentation and schema showing required and optional parameters
+4. You can view the [schema](https://api.platform.opentargets.org/graphql/schema) that shows the available fields for each object along with a description and data type attribute
 5. You only have to use `POST` requests with a simple query string and variables object
 
 The API is written in Rust ([platform-api-nextgen](https://github.com/opentargets/platform-api-nextgen)) and serves the data from ClickHouse, with OpenSearch for search. Lists and tables are paged, sorted and searched on the server, so you can retrieve large result sets, such as Europe PMC evidence or the variants of a credible set, one page at a time.
@@ -17,7 +17,7 @@ Our GraphQL API is designed for queries about a single target, disease/phenotype
 The endpoint for our GraphQL API is:
 
 ```
-https://api.platform.opentargets.org/api/v4/graphql
+https://api.platform.opentargets.org/graphql
 ```
 
 All queries are sent to this endpoint. The main entry points of the schema are:
@@ -52,7 +52,7 @@ associatedTargets(page: { index: 0, size: 50 }) {
 }
 ```
 
-To retrieve the next page, increase `index`. Table views, such as the credible set and evidence tables, also take `sort` and `search` arguments, so you can order and filter the rows on the server. The [schema](https://api.platform.opentargets.org/api/v4/graphql/schema) and the playground documentation list the arguments of each field.
+To retrieve the next page, increase `index`. Table views, such as the credible set and evidence tables, also take `sort` and `search` arguments, so you can order and filter the rows on the server. The [schema](https://api.platform.opentargets.org/graphql/schema) and the playground documentation list the arguments of each field.
 
 {% hint style="info" %}
 The API rejects queries that are too deep or too complex. If you need the same information for many entities, split the query or use the [data downloads](datasets.md).
@@ -86,7 +86,7 @@ query targetInfo {
 }
 ```
 
-To run this query, paste it into the [GraphQL API playground](https://api.platform.opentargets.org/api/v4/graphql). More example queries are available on the [Platform API page](https://platform.opentargets.org/api).
+To run this query, paste it into the [GraphQL API playground](https://api.platform.opentargets.org/graphql). More example queries are available on the [Platform API page](https://platform.opentargets.org/api).
 
 The next example returns the first 10 targets associated with multiple sclerosis (MONDO\_0005301), with the overall association score and the score from each data source:
 
@@ -169,7 +169,7 @@ query_string = """
 variables = {"ensemblId": gene_id}
 
 # Set base URL of GraphQL API endpoint
-base_url = "https://api.platform.opentargets.org/api/v4/graphql"
+base_url = "https://api.platform.opentargets.org/graphql"
 
 # Perform POST request and check status code of response
 r = requests.post(base_url, json={"query": query_string, "variables": variables})
@@ -215,7 +215,7 @@ query_string = "
 "
 
 # Set base URL of GraphQL API endpoint
-base_url <- "https://api.platform.opentargets.org/api/v4/graphql"
+base_url <- "https://api.platform.opentargets.org/graphql"
 
 # Set variables object of arguments to be passed to endpoint
 variables <- list("ensemblId" = gene_id)

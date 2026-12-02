@@ -102,7 +102,7 @@ Each record reports the more significant of the protein-truncating and protein-t
 
 ### New product features <a href="#id-26.12-new-product-features" id="id-26.12-new-product-features"></a>
 
-* **New Platform API** ([#4355](https://github.com/opentargets/issues/issues/4355)). The Platform runs on a new GraphQL API, written in Rust and served from ClickHouse. Tables across the Platform now page, sort and search on the server, so large tables such as Europe PMC evidence and credible set variants open without loading every row ([#4596](https://github.com/opentargets/issues/issues/4596)). The previous API is retired with this release; see [API changes](release-notes.md#id-26.12-api-changes).
+* **New Platform API** ([#4355](https://github.com/opentargets/issues/issues/4355)). The Platform runs on a new GraphQL API, written in Rust and served from ClickHouse. Tables across the Platform now page, sort and search on the server, so large tables such as Europe PMC evidence and credible set variants open without loading every row ([#4596](https://github.com/opentargets/issues/issues/4596)). It is served at `https://api.platform.opentargets.org/graphql`, and the previous API stays available, on 26.09 data, for a limited grace period; see [API changes](release-notes.md#id-26.12-api-changes).
 * **Genome browser**. New genome browser widgets on target and variant pages show the genomic context around a gene or variant.
 * **Gene set enrichment analysis (GSEA)**. GSEA joins the **Analysis tools**: from an associations page, the **Analysis** menu runs GSEA on the associated targets, using the new `gene_sets` dataset (24,439 gene sets).
 * **Downloads page**: a network view shows how the datasets connect, and datasets can be collected in a data bag and downloaded with one script (see the [Datasets page guide](data-access/download-datasets-page-guide.md)).
@@ -196,7 +196,7 @@ Dataset- and field-level changes in the published data outputs (26.09 → 26.12)
 
 ### API changes (GraphQL) <a href="#id-26.12-api-changes" id="id-26.12-api-changes"></a>
 
-26.12 is served by a new GraphQL API ([#4355](https://github.com/opentargets/issues/issues/4355)), and **the previous API is retired with this release**. The new schema is not backwards compatible: queries written for 26.09 need updating. A migration guide is available on the [Open Targets Community](https://community.opentargets.org/) <!-- TODO: link the community post -->.
+26.12 is served by a new GraphQL API ([#4355](https://github.com/opentargets/issues/issues/4355)) at `https://api.platform.opentargets.org/graphql`. **The previous endpoint, `https://api.platform.opentargets.org/api/v4/graphql`, keeps serving 26.09 data for a limited grace period**, so existing queries keep working but do not return 26.12 data. The new schema is not backwards compatible: queries written for 26.09 need updating. A migration guide is available on the [Open Targets Community](https://community.opentargets.org/) <!-- TODO: link the community post -->.
 
 * **Pagination, sorting and search on the server.** List fields and table views take offset pagination, with sort and search arguments, in place of cursors.
   * Fields that took `size` and `cursor` (e.g. `evidences`, `literatureOcurrences`) take `page: { index, size }` and no longer return a `cursor`. The input type `Pagination` is renamed `Page`.
