@@ -42,7 +42,7 @@ A machine learning model, trained on the free-text reasons of 28,842 stopped tri
 
 ## Named entity recognition
 
-TTD, EMA and PMDA records describe drugs and diseases in free text. Named entity recognition models find the drug and disease names in these texts, and the drug names of ClinicalTrials.gov interventions, before they are mapped to ChEMBL and EFO identifiers. These models only recognise names; they do not map them to identifiers.
+TTD, EMA and PMDA records describe drugs and diseases in free text. Named entity recognition models find the drug and disease names in these texts, and the drug names of ClinicalTrials.gov interventions, before they are mapped to ChEMBL and EFO identifiers. These models only recognise names; they do not map them to identifiers. The models are BioBERT chemical and disease NER models and DrugTEMIST, all available on Hugging Face (see the [summary](#summary)). The code, including how recognised names are mapped to identifiers, is openly available in the [Open Targets pipeline](https://github.com/opentargets/pipeline/tree/main/pts/src/pts/transformers/clinical_mira) on GitHub.
 
 ## What does not use AI
 
