@@ -213,7 +213,7 @@ Dataset- and field-level changes in the published data outputs (26.09 → 26.12)
 * **Colocalisation**: `studyLocusId`, `otherStudyLocusId`, `otherStudyLocus` → `credibleSetId`, `otherCredibleSetId`, `otherCredibleSet`; `betaRatioSignAverage` is nullable.
 * **L2G predictions**: `studyLocusId` → `credibleSetId`.
 * **Credible set table views** (`credibleSetsView` on `Study`, `Target` and `Variant`): `studyLocusId` → `credibleSetId`; `FINEMAPPING_METHOD` → `FINE_MAPPING_METHOD` in sort and search fields; `CONFIDENCE` sorts by level; `VariantCredibleSetsSearchField.STUDY_LOCUS_ID` → `CREDIBLE_SET_ID`.
-* **Evidence**: `evidences` no longer takes `enableIndirect`; `log2FoldChangeValue` removed (use `phenotypicConsequenceScore` for CRISPR screens); `geneticInteractionFDR`, `metaTotal`, `pubMedCentralIds` and `validationReadouts` removed; `variantFunctionalConsequenceFromQtlId` → `variantFunctionalConsequenceFromQtl`.
+* **Evidence**: `evidences` no longer takes `enableIndirect`; `log2FoldChangeValue` removed (for CRISPR screen evidence, use `phenotypicConsequenceScore`; Expression Atlas evidence no longer returns the fold change, and keeps `log2FoldChangePercentileRank`); `geneticInteractionFDR`, `metaTotal`, `pubMedCentralIds` and `validationReadouts` removed; `variantFunctionalConsequenceFromQtlId` → `variantFunctionalConsequenceFromQtl`.
 * **Variants**: `id` → `variantId`; `enhancerToGenes` → `enhancerToGene`; `siftPrediction` and `polyphenPrediction` removed from transcript consequences.
 * **Studies**: the `studies` query takes `studyIds` (a list) instead of `studyId`.
 * **Targets**: `proteinCodingCoordinates` removed from `Target` (still on `Variant`).
