@@ -30,8 +30,8 @@ ClinicalTrials.gov records describe trials in free text and semi-structured fiel
 Claude Opus 5.5 infers the mechanisms of action of clinical candidates not yet curated manually by ChEMBL, from the ClinicalTrials.gov registrations of the trials that test the drug and from sentences in publications that mention it. It is instructed to use only what these texts state, not outside knowledge, and to prefer a missing mechanism to a wrong one.
 
 * Each mechanism quotes the sentence that states that the drug acts on its target, references the NCT IDs or PubMed IDs it comes from, and is mapped to an Ensembl gene.
-* Only mechanisms with a confidence of at least 0.80 are released, and approved small molecules are left to ChEMBL curation (approved biologics can receive one).
-* **Checks:** at this threshold, the inferred mechanisms agree with ChEMBL's curated mechanisms 96–97% of the time, measured on drugs that ChEMBL has curated.
+* The confidence is the model's own rating, from 0 to 1, of how well the texts support each mechanism. Benchmarked against ChEMBL's curated mechanisms, it separates correct from wrong predictions with an AUROC of 0.87. Only mechanisms with a confidence of at least 0.80 are released. At that threshold, 96–97% of predicted targets match a ChEMBL target exactly. For mechanisms from the literature this rises to 99.5% when a second model, acting as a judge, also accepts targets that ChEMBL does not list but the text supports as the drug's primary mechanism.
+* Approved small molecules are not given electronic mechanisms, as they are covered by ChEMBL manual curation. Approved biologics (antibodies, antibody–drug conjugates, enzymes, oligonucleotides and proteins) can be assigned one from their trials.
 * Electronic mechanisms are labelled `electronic` (ChEMBL mechanisms are `manual`) in the `drug_mechanism_of_action` dataset, the GraphQL API (`curation`) and the mechanism of action widget, so they can be filtered out.
 
 Electronic mechanisms are used for clinical precedence evidence, associations and target prioritisation in the same way as curated ones.
