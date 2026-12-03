@@ -38,7 +38,7 @@ Electronic mechanisms are used for clinical precedence evidence, associations an
 
 ## Reason to stop classification
 
-A machine learning model, trained on the free-text reasons of 28,842 stopped trials on ClinicalTrials.gov, classifies why a trial stopped early into 17 categories. Trials that stopped for negative or safety reasons have their clinical precedence evidence down-weighted. The model and its evaluation are described in [Razuvayevskaya et al., Nature Genetics, 2024](https://www.nature.com/articles/s41588-024-01854-z).
+A machine learning model, trained on the free-text reasons of 28,842 stopped trials on ClinicalTrials.gov, classifies why a trial stopped early into 17 categories. Trials that stopped for negative or safety reasons have their clinical precedence evidence score halved (see [Clinical precedence](../evidence.md#clinical-precedence)). The model and its evaluation are described in [Razuvayevskaya et al., Nature Genetics, 2024](https://www.nature.com/articles/s41588-024-01854-z).
 
 ## Named entity recognition
 
