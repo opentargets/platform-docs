@@ -21,7 +21,7 @@ All models run before the release is built, when the sources are staged, and eac
 
 ClinicalTrials.gov records describe trials in free text and semi-structured fields, and their condition and intervention terms do not say which drug is tested for which disease. Claude Haiku 5.5 reads each trial's registry text and records the drugs the trial tests, the indication each is tested for, with an exact quote from the trial text and a confidence, and the trial's drug intent (therapeutic, prevention, diagnostic, supportive care or other). Drugs with other roles, such as background therapies, comparators and placebos, are not linked to the disease.
 
-* Only links with a confidence of at least 0.8 become clinical reports.
+* The confidence is the model's own rating of each drug–indication link, from 0 to 1: 0.9 or more when the trial text states the link outright, 0.7 to 0.9 when it takes one inference from the trial arms or design, and lower when the text is sparse or the drug's role is unclear. Only links with a confidence of at least 0.8 are added to the trial's clinical report; a trial with no such link has no drug or indication and does not contribute to clinical indications.
 * The drug intent decides, together with the registered trial design, whether a trial can contribute to clinical evidence (see [Quality filters](clinical-report.md#quality-filters)).
 * The prompt is [available on GitHub](https://github.com/opentargets/pipeline/blob/main/pts/src/pts/transformers/clinical_mira/prompts/aact_trial_v2.txt).
 * **Checks:** in the pilot, the extraction was evaluated with Claude Opus 5.5 as a judge.
