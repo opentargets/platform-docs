@@ -6,7 +6,7 @@ The same aggregation logic applies: clinical reports sharing the same drug and d
 
 Only clinical reports that pass the [quality filters](clinical-report.md#quality-filters) contribute to indications. Observational studies, trials whose purpose is not to test the drug for the disease, and Phase IV trials of drugs not approved for the disease remain available as clinical reports but do not create indications.
 
-Indications are not rolled up from a drug's salts and other forms to the parent molecule: each drug shows the indications of the clinical reports that name it. Only the drug's overall [maximum clinical stage](clinical-report.md#maximum-clinical-stage-of-a-drug) is rolled up to the parent.
+Indications are not collated from a drug's salts and other forms to the parent molecule: each drug shows the indications of the clinical reports that name it. Only the drug's overall [maximum clinical stage](clinical-report.md#maximum-clinical-stage-of-a-drug) is collated to the parent molecule.
 
 ```mermaid
 flowchart LR
