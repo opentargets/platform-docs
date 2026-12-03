@@ -196,7 +196,7 @@ Dataset- and field-level changes in the published data outputs (26.09 → 26.12)
 
 ### API changes (GraphQL) <a href="#id-26.12-api-changes" id="id-26.12-api-changes"></a>
 
-26.12 is served by a new GraphQL API ([#4355](https://github.com/opentargets/issues/issues/4355)) at `https://api.platform.opentargets.org/graphql`. **The previous endpoint, `https://api.platform.opentargets.org/api/v4/graphql`, keeps serving 26.09 data for a limited grace period**, so existing queries keep working but do not return 26.12 data. The new schema is not backwards compatible: queries written for 26.09 need updating. A migration guide is available on the [Open Targets Community](https://community.opentargets.org/) <!-- TODO: link the community post -->.
+26.12 is served by a new GraphQL API ([#4355](https://github.com/opentargets/issues/issues/4355)) at `https://api.platform.opentargets.org/graphql`. **The previous endpoint, `https://api.platform.opentargets.org/api/v4/graphql`, keeps serving 26.09 data for a limited grace period**, so existing queries keep working but do not return 26.12 data. The new schema is not backwards compatible: queries written for 26.09 need updating. A migration guide is available on the [Open Targets Community](https://community.opentargets.org/t/platform-graphql-api-changes/2143).
 
 * **Pagination, sorting and search on the server.** List fields and table views take offset pagination, with sort and search arguments, in place of cursors.
   * Fields that took `size` and `cursor` (e.g. `evidences`, `literatureOcurrences`) take `page: { index, size }` and no longer return a `cursor`. The input type `Pagination` is renamed `Page`.
