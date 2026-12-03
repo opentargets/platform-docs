@@ -17,7 +17,7 @@ A drug in the Platform might belong to different modalities, including small mol
 
 In the ChEMBL representation of drugs, a clear distinction is made between parent bioactive molecules and their corresponding child molecules. **Parent molecules** encompass the original, unmodified form of the active ingredient, while **child molecules** refer to modified versions, such as salts. In the Platform, both parent and child molecules are included, ensuring comprehensive coverage of the drug landscape.
 
-For the **maximum clinical stage**, a parent molecule takes the most advanced stage among itself and its child molecules, while each child keeps its own stage, matching ChEMBL's `max_phase`. Indications are not rolled up: each molecule shows the indications of the clinical reports that name it. See [Maximum clinical stage of a drug](clinical-report.md#maximum-clinical-stage-of-a-drug) for details and its effect on downstream views such as target prioritisation.
+For the **maximum clinical stage**, a parent molecule takes the most advanced stage among itself and its child molecules, while each child keeps its own stage, matching ChEMBL's `max_phase`. Indications are not collated to the parent molecule: each molecule shows the indications of the clinical reports that name it. See [Maximum clinical stage of a drug](clinical-report.md#maximum-clinical-stage-of-a-drug) for details and its effect on downstream views such as target prioritisation.
 
 {% embed url="https://www.youtube.com/watch?v=2cHctti3aIQ" %}
 
