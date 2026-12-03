@@ -24,7 +24,6 @@ ClinicalTrials.gov records describe trials in free text and semi-structured fiel
 * The confidence is the model's own rating of each drug–indication link, from 0 to 1: 0.9 or more when the trial text states the link outright, 0.7 to 0.9 when it takes one inference from the trial arms or design, and lower when the text is sparse or the drug's role is unclear. Only links with a confidence of at least 0.8 are added to the trial's clinical report; a trial with no such link has no drug or indication and does not contribute to clinical indications.
 * The [quality filters](clinical-report.md#quality-filters) use the drug intent: trials whose intent is not therapeutic, or could not be determined, are flagged and do not contribute to clinical evidence. Single-drug prevention trials registered with a phase and a prevention or treatment purpose are the exception.
 * The prompt is [available on GitHub](https://github.com/opentargets/pipeline/blob/main/pts/src/pts/transformers/clinical_mira/prompts/aact_trial_v2.txt).
-* **Checks:** in the pilot, the extraction was evaluated with Claude Opus 5.5 as a judge.
 
 ## Electronic mechanisms of action
 
