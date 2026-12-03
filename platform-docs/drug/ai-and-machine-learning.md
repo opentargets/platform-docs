@@ -28,7 +28,7 @@ ClinicalTrials.gov records describe trials in free text and semi-structured fiel
 
 ## Electronic mechanisms of action
 
-Claude Opus 5.5 infers the mechanisms of action of clinical candidates that ChEMBL has not curated, from the ClinicalTrials.gov registrations of the trials that test the drug and from sentences in publications that mention it. It is instructed to use only what these texts state, not outside knowledge, and to prefer a missing mechanism to a wrong one.
+Claude Opus 5.5 infers the mechanisms of action of clinical candidates not yet curated manually by ChEMBL, from the ClinicalTrials.gov registrations of the trials that test the drug and from sentences in publications that mention it. It is instructed to use only what these texts state, not outside knowledge, and to prefer a missing mechanism to a wrong one.
 
 * Each mechanism quotes the sentence that states that the drug acts on its target, references the NCT IDs or PubMed IDs it comes from, and is mapped to an Ensembl gene.
 * Only mechanisms with a confidence of at least 0.80 are released, and approved small molecules are left to ChEMBL curation (approved biologics can receive one).
