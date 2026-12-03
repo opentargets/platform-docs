@@ -11,33 +11,29 @@ description: >-
 The Open Targets Platform infrastructure stack is composed of three layers, data, backend and frontend.
 
 1. Data layer
-   1. Opensearch — Contains the bulk of the data
-   2. Clickhouse — Contains data related to associations view
+   1. ClickHouse — Contains the bulk of the data served by the API, loaded from the release datasets
+   2. OpenSearch — Contains the search indices
 2. Backend layer
-   1. API — The main backend application, providing the GraphQL engine
-   2. OpenAI-API — The summarizing engine for literature section
+   1. API — The main backend application, providing the GraphQL engine. Written in Rust, it pages, sorts and searches tables on the server
+   2. AI API — The summarising engine for the literature section
 3. Frontend layer
    1. Web — A React SPA web application
 
-<figure><img src="../.gitbook/assets/infra.drawio.svg" alt="" width="563"><figcaption></figcaption></figure>
+Currently this infrastructure is hosted on Google Cloud.
 
-Currently this infrastructure is hosted on Google Cloud, using a load-balanced, globally distributed and highly scalable deployment based on Terraform.
+The Platform is deployed on Google Kubernetes Engine with Helm charts and Argo CD, using blue/green deployments, from the [platform-deployment-nextgen](https://github.com/opentargets/platform-deployment-nextgen) repository.
 
 ## GitHub repositories
 
 ### Backend
 
-* [platform-api](https://github.com/opentargets/platform-api) — GraphQL API
-* [ot-ai-api](https://github.com/opentargets/ot-ai-api) — OpenAI API router
-* [open-targets-platform-mcp](https://github.com/opentargets/open-targets-platform-mcp) — MCP
+* [platform-api-nextgen](https://github.com/opentargets/platform-api-nextgen) — GraphQL API
+* [platform-ai-api](https://github.com/opentargets/platform-ai-api) — AI API
+* [platform-mcp](https://github.com/opentargets/platform-mcp) — MCP
 
 ### Frontend
 
-* [ot-ui-apps](https://github.com/opentargets/ot-ui-apps) — Open Targets web applications
-
-### Deployment
-
-* [terraform-google-opentargets](https://github.com/opentargets/terraform-google-opentargets-platform) — Open Targets Infrastructure definition, scripts in charge of setting up the data layer with the relevant disk images and spinning up the rest of the infrastructure.
+* [platform-webapp](https://github.com/opentargets/platform-webapp) — Open Targets web applications
 
 ## Open source contributions
 

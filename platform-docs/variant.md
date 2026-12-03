@@ -28,7 +28,19 @@ Alternate allelic frequencies from [gnomAD](https://gnomad.broadinstitute.org/) 
 
 Variants are annotated with an integrated view of variant effects from multiple methods. Based on all predictions or annotations, we normalise the variant's likely deleteriousness to a common scale.
 
-To make the predicted variant effects comparable across different methods,  raw predictions from each methods were normalised to a unified scale ranging from likely benign to uncertain to likely deleterious.&#x20;
+To make the predicted variant effects comparable across different methods, raw predictions from each method are normalised to a unified scale ranging from likely benign (-1) to uncertain (0) to likely deleterious (1). Methods that only measure the strength of an effect or of evolutionary constraint, and can't indicate that a variant is benign, range from 0 to 1. The raw score, the method's own assessment and the normalised score are all reported.
+
+| Method | What it predicts | Normalisation |
+| ------ | ---------------- | ------------- |
+| [GPN-Star](https://doi.org/10.1038/s41586-026-11005-5) | Evolutionary constraint of single nucleotide variants, coding and non-coding, from the mammalian model, GPN-Star (M). Insertions, deletions and mitochondrial variants are not scored | Rank of the score in the genome-wide distribution of all possible variants: not constrained = 0; top 10% = 0 to 0.5; top 1% = 0.5 to 0.75; top 0.1% = 0.75 to 1 |
+| GERP | Evolutionary conservation of the variant position | Score > 6 = 1; 2 to 6 = 0.75 to 1; 0 to 2 = 0.25 to 0.75; -3 to 0 = 0 to 0.25; < -3 = 0 |
+| [AlphaMissense](https://www.science.org/doi/10.1126/science.adg7492) | Pathogenicity of missense variants | Score < 0.06 = -1 to -0.25; 0.06 to 0.77 = -0.25 to 0.25; ≥ 0.77 = 0.25 to 1 |
+| SIFT | Effect of an amino acid substitution on protein function | By SIFT assessment: tolerated = -1 to -0.5; tolerated (low confidence) = -0.5 to 0; deleterious (low confidence) = 0 to 0.5; deleterious = 0.5 to 1 |
+| LOFTEE | Confidence of predicted loss-of-function variants | High confidence = 1; low confidence = 0.85 |
+| FoldX | Change in protein stability (ΔΔG) of missense variants on the AlphaFold structure | Absolute ΔΔG scaled from 0 to 1, saturating at 2 kcal/mol |
+| VEP | Most severe predicted consequence | Fixed score per consequence term, from 0 (`sequence_variant`) to 0.98 (`transcript_ablation`), following the Ensembl consequence severity ranking |
+
+Within each range, scores are scaled linearly.
 
 ## Molecular Structure Viewer
 
@@ -53,10 +65,17 @@ Every variant is annotated with the predicted consequence for all canonical tran
 
 * Distance from transcription start site (TSS)
 * Distance to footprint
-* Predicted functional consequence based on Ensembl VEP
+* Predicted functional consequence based on [fastVEP](https://github.com/Huang-lab/fastVEP), using the Ensembl gene annotation
 * Amino-acid consequence relative to the UniProt reference protein
+* Loss-of-function prediction from LOFTEE
 
-**Source**: [Ensembl VEP](https://genomebiology.biomedcentral.com/articles/10.1186/s13059-016-0974-4)
+Consequences are predicted with fastVEP using the Ensembl 116 cache, and are reported as Sequence Ontology terms, as in Ensembl VEP.
+
+**Source**: [fastVEP](https://github.com/Huang-lab/fastVEP), [Ensembl](https://www.ensembl.org/)
+
+## Genomic region
+
+The [genome browser](web-interface/genome-browser.md) widget shows the genes (canonical transcripts) in the region around the variant.
 
 ## Variant-to-phenotype
 

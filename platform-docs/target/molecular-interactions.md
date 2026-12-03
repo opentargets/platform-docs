@@ -53,7 +53,11 @@ STRING interactions provide an overall combined\_score, as well as each of the p
 
 ## Computational pipeline and datasets
 
-The multipartite network displayed in the Open Targets Platform is the result of post-processing the information stored in a Neo4j graph database (graphDB). The graphDB does not provide STRING information but contains ComplexPortal information on stable protein complexes as an additional data source. The information of the graphDB is then exported together with STRINGdb and mapped to the Open Targets Platform targets (Ensembl Gene IDs).
+The multipartite network displayed in the Open Targets Platform is the result of post-processing the information stored in a Neo4j graph database (graphDB). The graphDB does not provide STRING information but contains ComplexPortal information on stable protein complexes as an additional data source. The information of the graphDB is then exported and mapped to the Open Targets Platform targets (Ensembl Gene IDs).
+
+STRING interactions are built directly from the human protein links files downloaded from STRING: the channel scores and the combined score come from the detailed file, and the homology score from the full file. They are then mapped to the Open Targets Platform targets (Ensembl Gene IDs).
+
+In the IntAct and SIGNOR interactions, RNA interactors identified by an RNAcentral identifier link to their [RNAcentral](https://rnacentral.org) page.
 
 The resulting dataset as well as all intermediate files can be found in the Open Targets Platform Data Access section or the [Intact FTP](ftp://ftp.ebi.ac.uk/pub/databases/intact/various/ot_graphdb/current/).
 
@@ -67,4 +71,4 @@ Jassal B, Matthews L, Viteri G, Gong C, Lorente P, Fabregat A, Sidiropoulos K, C
 
 Licata L, Lo Surdo P, Iannuccelli M, Palma A, Micarelli E, Perfetto L, Peluso D, Calderone A, Castagnoli L, Cesareni G. **SIGNOR 2.0, the SIGnaling Network Open Resource 2.0: 2019 update**. Nucleic Acids Res. 2020 Jan 8;48(D1):D504-D510. doi: 10.1093/nar/gkz949. PMID: 31665520; PMCID: PMC7145695.
 
-Szklarczyk D, Kirsch R, Koutrouli M, Nastou K, Mehryary F, Hachilif R, Gable AL, Fang T, Doncheva NT, Pyysalo S, Bork P, Jensen LJ, von Mering C. **The STRING database in 2023: protein-protein association networks and functional enrichment analyses for any sequenced genome of interest**. Nucleic Acids Res. 2023 Jan 6;51(D1):D638-D646. doi: 10.1093/nar/gkac1000. PMID: 36370105; PMCID: PMC9825434.
+Szklarczyk D, Nastou K, Koutrouli M, Kirsch R, Mehryary F, Hachilif R, Hu D, Peluso ME, Huang Q, Fang T, Doncheva NT, Pyysalo S, Bork P, Jensen LJ, von Mering C. **The STRING database in 2025: protein networks with directionality of regulation**. Nucleic Acids Res. 2025 Jan;53(D1):D730-D737. doi: 10.1093/nar/gkae1113. PMID: 39558183; PMCID: PMC11701646.

@@ -2,7 +2,7 @@
 description: June 2026 version
 ---
 
-# 🆕 Baseline expression
+# Baseline expression
 
 ## Overview
 

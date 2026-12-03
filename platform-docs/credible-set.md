@@ -15,43 +15,85 @@ The Platform contains every credible set resulting from [fine-mapping](gentropy/
 {% hint style="info" %}
 **Credible set identifier**
 
-Different from other entities in the Open Targets Platform, credible sets are identified with an alphanumeric list of characters that have no semantic meaning. The identifier is derived from a combination of fields that define a credible set's uniqueness, and it will remain the same as long as the credible set metadata hasn't changed.&#x20;
+Different from other entities in the Open Targets Platform, credible sets are identified with an alphanumeric list of characters that have no semantic meaning. The identifier is the MD5 hash of the fields that define a credible set's uniqueness (study, chromosome, locus boundaries, lead variant and fine-mapping method), and it will remain the same as long as these fields haven't changed.
 {% endhint %}
+
+## Credible set data
+
+Credible sets are published in two datasets:
+
+* `credible_set`: one row per credible set, with its study, lead variant, locus boundaries, fine-mapping method, log Bayes factor, [confidence](credible-set.md#credible-set-confidence), purity and quality control flags.
+* `credible_set_variant`: one row per credible set and variant, with the association statistics, posterior probability and effect sizes of every variant in the set (see [credible set variants](credible-set.md#credible-set-variants)).
+
+Both datasets are joined by the credible set identifier (`credible_set.id` and `credible_set_variant.credibleSetId`).
 
 ## Credible set exclusion criteria
 
 Credible sets fulfilling any of the next rules are excluded from the Platform:
 
 1. The lead variant is within the MHC region (chr6:25726063-33400556)
-2. The credible set is not in a [valid study](study.md#inclusion-criteria)
-3. There is another fine-mapped SuSiE credible set from the same region and study
-4. Being a GWAS Catalog fine-mapped top-hit, there is a GWAS Catalog fine-mapped credible set from summary statistics for the same region and study
-5. The lead variant is reported in an invalid chromosome (1:22, X, Y, XY, MT)
-6. The sum of PIPs in the credible is not within the \[0.95,1] range
+2. The credible set is not in a [valid study](study.md#study-inclusion-criteria)
+3. The lead variant is on a chromosome other than 1–22, X, Y or MT
+4. There is another fine-mapped SuSiE credible set from the same region and study
+5. Being a GWAS Catalog fine-mapped top hit, there are summary statistics or a GWAS Catalog credible set fine-mapped from summary statistics for the same study
+6. The lead variant p-value is above the source-specific significance threshold (`Subsignificant p-value`)
+7. The credible set is explained by a more significant variant in the same window or in high LD
+8. The association is a composite association, or its variant information is inconsistent
+9. The credible set identifier is invalid or repeated across sources, the fine-mapping method is not supported, or the lead variant has no row among the credible set variants
+
+Variants outside the 95% coverage of their credible set are not included. Credible sets whose posterior probabilities don't sum to the expected coverage are kept, with their variants flagged.
+
+The excluded credible sets and variants, with the reasons for exclusion, are available in the `excluded` folder of each release (see [FAQs](faqs.md)).
+
+## Quality control flags
+
+Credible sets and their variants carry quality control flags (`qualityControls`) that describe their provenance and quality without excluding them. These include:
+
+* **Lead variant is replicated in an independent study.** The lead variant of the credible set is also the lead variant of a credible set on the same trait in an independent study. For GWAS, the studies must report the same diseases (or, for studies of measurements only, a shared measurement) and come from different publications, cohorts or populations. For molQTLs, the same lead must be found for the same gene in another study.
+* **Trans QTL.** Every variant in a molQTL credible set is on another chromosome or more than 5 Mb from the transcription start site of the affected gene.
+* **Study locus finemapped without in-sample LD reference.** The credible set was fine-mapped with an LD reference panel that doesn't come from the study samples.
+* **Study locus from curated top hit.** The credible set was built from a GWAS Catalog curated association, not from summary statistics.
+
+On the variants, flags record where the effect allele frequency and the direction of the rescaled effect come from (e.g. `Allele frequency taken from gnomAD`, `Rescaled effect derived from the conditional effect`), and data anomalies such as reported and conditional effects with opposite signs.
 
 ## Credible set confidence
 
-Credible sets are categorised based on the fine-mapping confidence, derived from the available association data, [fine-mapping](gentropy/fine-mapping.md) framework and availability of linkage disequilibrium (LD) information for the specific study/population . The categories in descending order of confidence are:&#x20;
+Credible sets are categorised based on the fine-mapping confidence, derived from the available association data, [fine-mapping](gentropy/fine-mapping.md) framework and availability of linkage disequilibrium (LD) information for the specific study/population. The confidence is a level from 1 to 4, in descending order of confidence:
 
-* SuSiE or SuSiE-inf fine-mapped credible set with in-sample LD
-* SuSiE or SuSiE-inf fine-mapped credible set with out-of-sample LD
-* PICS fine-mapped credible set extracted from summary statistics
-* PICS fine-mapped credible set based on reported curated association
-* Unknown confidence
+* **4**: SuSiE or SuSiE-inf fine-mapped credible set with in-sample LD
+* **3**: SuSiE or SuSiE-inf fine-mapped credible set with out-of-sample LD
+* **2**: PICS fine-mapped credible set extracted from summary statistics
+* **1**: PICS fine-mapped credible set based on reported curated association
 
-The confidence values are symbolised by 0 to 4 stars on the UI. It is important to note that this confidence does not reflect the strength of the association or the effect size.
+The confidence levels are symbolised by 1 to 4 stars on the UI. It is important to note that this confidence does not reflect the strength of the association or the effect size.
 
 ## Credible set variants
 
 All variants in the credible set are annotated with:
 
 * **P-value**. Unconditioned p-value from the study when available.
-* **Beta**. Corresponds to SuSiE _mu_ (SuSiE fine-mapped GWAS Catalog, UKBB-PPP and FinnGen) or beta (PICS fine-mapped GWAS Catalog and SuSiE fine-mapped eQTL Catalog)&#x20;
-* **Standard error**. Only available for PICS-fine-mapped credible sets.
-* **LD (r^2)**. Linkage-disequilibrium information. Only available for PICS-fine-mapped credible sets.
+* **Reported beta and standard error**. Effect size of the variant with respect to the effect (alternate) allele, as reported by the source, and its standard error.
+* **Conditional beta and standard error**. Effect size from fine-mapping, conditional on the other signals in the locus (e.g. SuSiE _mu_), when the source provides it.
+* **Rescaled effect size**. An absolute effect size, its standard error and its direction (+1 or -1 with respect to the effect allele) on a common scale, comparable across studies and sources: standard deviations of the trait for quantitative traits, or log odds for binary traits. See [rescaled effect size](credible-set.md#rescaled-effect-size).
+* **Effect allele frequency**. From the study when reported, otherwise from gnomAD for the study populations.
+* **Sample size** of the association.
+* **LD (r^2)**. Linkage disequilibrium with the lead variant, when available.
 * **Posterior probability.** Posterior inclusion probability (PIP) of variant being causal after fine-mapping.
-* **log(BF)**. The logarithm of the Bayes factor. Only available for SuSiE credible sets.
-* **Predicted consequence**. The most severe consequence is across all overlapping canonical transcripts, as reported by the Ensembl VEP.
+* **log(BF)**. The natural logarithm of the Bayes factor, when available.
+* **Predicted consequence**. The most severe consequence across all overlapping canonical transcripts, as predicted by [fastVEP](variant.md#transcript-consequences).
+
+The credible set variants table on the credible set page shows the reported beta and standard error.
+
+### Rescaled effect size
+
+Sources report effects on their own scales, or not at all, so reported betas can't be compared across studies. The rescaled effect size is derived from statistics that every source provides instead:
+
+* The absolute Z-score is derived from the p-value.
+* The standard error of a per-allele effect is derived from the effect allele frequency, the sample size and the study design. For a quantitative trait it is `sqrt(1 / (2 × EAF × (1 - EAF) × N))`; for a case-control study, the case prevalence (`nCases / nSamples`) is included: `sqrt(1 / (2 × EAF × (1 - EAF) × N × prevalence × (1 - prevalence)))`.
+* The rescaled absolute beta is the absolute Z-score multiplied by this standard error.
+* The direction is the sign of the conditional beta, otherwise of the reported beta. A quality control flag records which one was used.
+
+The rescaled effect is missing when the p-value, a non-zero beta, the effect allele frequency, the sample size or a supported study design is not available.
 
 ## Locus-to-Gene (L2G)
 
@@ -81,6 +123,10 @@ A full description of all features is available here.
 
 **Source**: [Open Targets](gentropy/locus-to-gene-l2g.md)
 
+## Genomic region
+
+The [genome browser](web-interface/genome-browser.md) widget shows the credible set variants, with their posterior probabilities, together with the genes in the region and their L2G scores.
+
 ## Enhancer-to-gene predictions
 
 Enhancer-to-gene widget shows the genes relevant to the credible set as determined by overlap with epigenetically derived datasources.  This widget is equivalent to the [enhancer-to-gene widget](gentropy/enhancer-to-gene-encode-re2g.md) found on the variant page of the lead variant in the credible set.&#x20;
@@ -100,7 +146,7 @@ Source: [Open Targets](gentropy/colocalisation.md)
 
 A directionality assessment is included in the colocalisation analysis to help the user interpret the relationship between the two overlapping credible sets.
 
-For every overlapping variant in a pair of overlapping credible sets, the sign of the ratio between both [beta](credible-set.md#credible-set-variants) estimates are calculated (+1 or -1) indicating the individual variant directionality. The average of these signs across all overlapping variants in both credible sets is used to estimate the sign estimates. When the average approximates to +1, the two credible sets are assessed to share the **same** directionality. If the average approximates to -1, the two credible sets are interpreted to have **opposite** directionality. In any other case, the assessment is declared inconclusive (N/A).
+For every overlapping variant in a pair of overlapping credible sets, the sign of the ratio between both [beta](credible-set.md#credible-set-variants) estimates (the conditional beta when available, otherwise the reported beta) is calculated (+1 or -1), indicating the individual variant directionality. The average of these signs across all overlapping variants in both credible sets is used to estimate the sign estimates. When the average approximates to +1, the two credible sets are assessed to share the **same** directionality. If the average approximates to -1, the two credible sets are interpreted to have **opposite** directionality. In any other case, or when no beta is available, the assessment is declared inconclusive (N/A).
 
 Source: [Open Targets](gentropy/colocalisation.md)
 

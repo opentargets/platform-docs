@@ -4,7 +4,7 @@ description: Learn about the target prioritisation view
 
 # Target Prioritisation
 
-The new [target prioritisation page](https://platform.opentargets.org/disease/EFO_0005774/associations?table=prioritisations) can be accessed by clicking onto the **Target prioritisation factors** tab from the Associations on the Fly page when searching for targets associated with a disease or phenotype.
+The [target prioritisation page](https://platform.opentargets.org/disease/MONDO_0005560/associations?table=prioritisations) is one of the Platform's **Analysis tools**, together with [gene set enrichment analysis (GSEA)](gsea.md). It can be accessed by clicking onto the **Target prioritisation factors** tab from the Associations on the Fly page when searching for targets associated with a disease or phenotype.
 
 The view focuses on displaying target-specific properties in a disease agnostic way, which have been aggregated into four main sections—**Precedence, Tractability, Doability, Safety—**&#x61;nd individually scored by the Open Targets team.
 
@@ -20,7 +20,7 @@ A "traffic light" system has been designed to visually inform on target prioriti
 
 **Source of Data:** Drugs and Clinical Precedence for a Target ([Open Targets](../target/drugs.md))
 
-**Scoring:** Maximum harmonised clinical stage score across all drugs acting on the target, independently of the indication. Scores follow the same scale as the [Clinical Precedence Evidence](../evidence.md#clinical-precedence) dataset, ranging from 0.01 (Preclinical or Unknown) to 1.0 (Approval, Phase IV, or Withdrawal).
+**Scoring:** Maximum harmonised clinical stage score across all drugs acting on the target, independently of the indication. Each drug contributes its [maximum clinical stage](../drug/clinical-report.md#maximum-clinical-stage-of-a-drug), collated from its salts and other forms to the parent drug (indications are not collated). The drugs acting on the target come from their mechanisms of action, including mechanisms inferred electronically for clinical candidates without a curated mechanism (see [Electronic mechanisms of action](../drug/clinical-report.md#electronic-mechanisms-of-action)). Scores follow the same scale as the [Clinical Precedence Evidence](../evidence.md#clinical-precedence) dataset, ranging from 0.01 (Preclinical or Unknown) to 1.0 (Approval, Phase IV, or Withdrawal).
 
 {% hint style="info" %}
 For a full description of the **clinical stage categories** and their ranking, see [Clinical stage categories](../drug/clinical-report.md#clinical-stage-categories) in the Clinical Report page.

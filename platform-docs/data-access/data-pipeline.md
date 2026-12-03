@@ -1,7 +1,7 @@
 ---
 description: >-
   The Open Targets data pipeline is a complex process orchestrated in Apache
-  Airflow, and it is divideded into data acquisition, transformation and data
+  Airflow, and it is divided into data acquisition, transformation and data
   output.
 ---
 
@@ -32,24 +32,16 @@ The data pipeline is composed of multiple elements:
 
 See [here](https://app.gitbook.com/o/-LC3OlEMulAutIN2QOro/s/-MU4dMxOmLaVNWfVNvpC/~/changes/506/gentropy) for more info on the Gentropy pipelines.&#x20;
 
-### Orchestration&#x20;
+### Unified pipeline
 
-* [orchestration](https://github.com/opentargets/orchestration) — Open Targets data pipelines orchestrator
+* [pipeline](https://github.com/opentargets/pipeline) — the Open Targets data pipeline, which generates each Platform data release. It holds:
+  * **pis** — **P**ipeline **I**nput **S**tage: fetches, validates and arranges the input data, using the [otter](https://github.com/opentargets/otter) (**O**pen **T**argets' **T**ask **E**xecuto**R**) library
+  * **pts** — **P**ipeline **T**ransformation **S**tage: transforms the input data into the output datasets
+  * **orchestration** — the Airflow DAGs that run the full pipeline
+* [platform-output-support](https://github.com/opentargets/platform-output-support): scripts for infrastructure tasks and generating a Platform release
 
-See detailed orchestration documentation [here](https://github.com/opentargets/orchestration/tree/dev/docs).
-
-The Platform ETL (“extract, transform, and load”) and the [Genetics ETL](https://app.gitbook.com/o/-LC3OlEMulAutIN2QOro/s/-MU4dMxOmLaVNWfVNvpC/~/changes/506/gentropy#genetics-etl) were separate processes before, but they are now merged into one single pipeline. This means that the data produced for both Genetics ETL and the Platform are released at the same time. Herein, we refer to this joint pipeline as the "unified pipeline".
-
-The orchestration occurs on Google Airflow using Google Cloud as the cloud resource provider. The logic of the orchestration is based on the steps. The combination of steps forms directed acyclic graphs (DAGs).&#x20;
-
-<figure><img src="../.gitbook/assets/Schemas and figures.jpg" alt=""><figcaption><p>Schematic overview of Open Targets pipelines</p></figcaption></figure>
+The orchestration occurs on Airflow using Google Cloud as the cloud resource provider. The logic of the orchestration is based on the steps. The combination of steps forms directed acyclic graphs (DAGs).&#x20;
 
 The unified pipeline uses many [static assets](https://app.gitbook.com/o/-LC3OlEMulAutIN2QOro/s/-MU4dMxOmLaVNWfVNvpC/~/changes/506/gentropy#static-assets) (link), like Open Targets related data and data needed to run Genetics ETL.
-
-### Unified pipeline&#x20;
-
-* [otter](https://github.com/opentargets/otter) — **O**pen **T**argets' **T**ask **E**xecuto**R** i.e. scripts that process and prepare data for our ETL pipelines
-* [pts](https://github.com/opentargets/pts) — **P**ipeline **T**ransformation **S**tage i.e. scripts that convert files into formats and structures used by the Open Targets data pipeline
-* [platform-output-support](https://github.com/opentargets/platform-output-support): scripts for infrastructure tasks and generating a Platform release
 
 If you have further questions, please get in touch with us on the [Open Targets Community](https://community.opentargets.org/).

@@ -25,22 +25,22 @@ First we apply a set of filters to the reports as described below:
 * Only reports submitted by health professionals (_primarysource.qualification in (1,2,3)_)
 * Exclude reports that resulted in death (no entries with _seriousnessdeath=1_)
 * Only drugs that were considered by the reporter to be the cause of the event _(drugcharacterization=1)_
-* Remove [blacklisted](https://github.com/opentargets/platform-etl-openfda-faers/blob/master/src/main/resources/blacklisted_events.txt) events curated manually to exclude uninformative events
+* Remove [blocklisted](https://github.com/opentargets/curation/blob/master/target_safety/openfda_blacklisted_events.txt) events curated manually to exclude uninformative events
 
-Next, we sought to map the drugs in the FAERS reports to the drugs in the Open Targets Platform (ChEMBL IDs). Any of the above listed fields were used when exact matches were available:
+Next, we map the drugs in the FAERS reports to the drugs in the Open Targets Platform (ChEMBL IDs). Any of the following FAERS fields is used when it matches exactly, ignoring case, a Platform drug's name, trade name or synonym:
 
-| FAERS drugs                   | Open Targets Platform drugs |
-| ----------------------------- | --------------------------- |
-| `drug.medicinalproduct`       | `drug.medicinalproduct`     |
-| `drug.openfda.generic_name`   | `synonyms`                  |
-| `drug.openfda.brand_name`     | `pref_name`                 |
-| `drug.openfda.substance_name` | `trade_names`               |
+* `drug.medicinalproduct`
+* `drug.openfda.generic_name`
+* `drug.openfda.brand_name`
+* `drug.openfda.substance_name`
 
-The significant drug–ADR pairs were then evaluated using the Likelihood Ratio Test (LRT) as previously described by [Huang et al. (2011)](https://europepmc.org/abstract/MED/23331230). The significance of a given drug–ADR is implicitly corrected by how often a drug is found in a report and how often an event is reported across drugs. This way, we prevent the drug–ADR associations to be biased by overrepresented ADRs (e.g. headache, nausea) or drugs (e.g. paracetamol, ibuprofen). In order to assess significance, an LRT critical value for every drug is calculated using an empirical Monte Carlo simulation, similar to the one implemented by [openFDA](https://openfda.shinyapps.io/LRTest/_w_c5c2d04d/lrtmethod.pdf).
+The significant drug–ADR pairs were then evaluated using the Likelihood Ratio Test (LRT) as previously described by [Huang et al. (2011)](https://europepmc.org/abstract/MED/23331230). The significance of a given drug–ADR is implicitly corrected by how often a drug is found in a report and how often an event is reported across drugs. This way, we prevent the drug–ADR associations to be biased by overrepresented ADRs (e.g. headache, nausea) or drugs (e.g. paracetamol, ibuprofen). In order to assess significance, an LRT critical value for every drug is calculated using an empirical Monte Carlo simulation (500 simulations, 95th percentile), similar to the one implemented by [openFDA](https://openfda.shinyapps.io/LRTest/_w_c5c2d04d/lrtmethod.pdf). A drug–ADR pair is reported when its log-likelihood ratio (`llr`) is above the drug's critical value (`critval`).
 
 Due to the nature of the surveillance reports, it's relatively common for the indication for which a drug was prescribed to appear in the list of significant ADRs. Given the current structure of the data provided in a FAERS report, we cannot distinguish whether it's a problem with the dosage the drug was prescribed or an excessive phenotypic characterisation of the patient in the report.
 
-All pharmacovigilance data is available for download on [our data downloads page](https://platform.opentargets.org/downloads).
+### The `pharmacovigilance` dataset
+
+The significant drug–ADR pairs are available for download as the `pharmacovigilance` dataset on [our data downloads page](https://platform.opentargets.org/downloads), with one row per drug and adverse event: the drug (`chembl_id`), the event (`event`), the number of reports (`count`), the log-likelihood ratio (`llr`), the drug's critical value (`critval`) and a MedDRA code column (`meddraCode`), currently empty. The same data is shown on the drug page and served by the `adverseEvents` field of the `Drug` object in the GraphQL API.
 
 ## Publications
 

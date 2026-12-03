@@ -15,6 +15,6 @@ Open Targets Platform currently has the following entity pages:&#x20;
 3. [Drug profile page](../drug/)
 4. [Variant profile page](../variant.md)
 5. [Study profile page](../study.md)
-6. [Credible set profile page](https://www.ebi.ac.uk/ols4/ontologies/uberon)
+6. [Credible set profile page](../credible-set.md)
 
 <figure><img src="../.gitbook/assets/Screenshot 2025-06-16 at 16.02.29.png" alt=""><figcaption><p>BRAF profile page</p></figcaption></figure>

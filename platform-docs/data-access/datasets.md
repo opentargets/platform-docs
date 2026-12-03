@@ -4,6 +4,10 @@ To support more complex and systematic queries, we provide all datasets as data 
 
 A list of all datasets is available in the [Platform Data Downloads](https://platform.opentargets.org/downloads) page.
 
+## Datasets page
+
+The [Datasets page](https://platform.opentargets.org/downloads) shows every dataset in the release, with its description, its **Schema** and the ways to **Access data**. You can search and filter the datasets, see how they connect in the **Network** view, and collect several datasets in your data bag to download them with one script. See the [Datasets page guide](download-datasets-page-guide.md) for a walkthrough.
+
 All Platform **datasets** are available as a distributed collection of data. This implies that for each dataset, there will be a directory with a list of partitioned files. Currently, we produce our datasets in Parquet. This formats allow us to expose nested information in a machine-readable way.&#x20;
 
 Archive datasets, as well as input files and other secondary products, are also made available in the [FTP server](http://ftp.ebi.ac.uk/pub/databases/opentargets/platform/) and [Google Cloud Platform](https://console.cloud.google.com/storage/browser/open-targets-data-releases).
@@ -12,7 +16,7 @@ Below, we describe how to download, access and query this information in a step-
 
 ## Download
 
-Below is a walkthrough on how to download the `disease` dataset from the `25.03` release in Parquet format using different approaches.
+Below is a walkthrough on how to download the `disease` dataset from the `26.12` release in Parquet format using different approaches.
 
 We recommend using **lftp** with a command line client, and when using tools like _wget_, _curl_, etc., use _https://_ rather than _ftp://_
 
@@ -21,7 +25,7 @@ We recommend using **lftp** with a command line client, and when using tools lik
 `rsync` is a command line tool for efficiently transferring and synchronising files between a computer and an external hard drive.
 
 ```bash
-rsync -rpltvz --delete rsync.ebi.ac.uk::pub/databases/opentargets/platform/25.03/output/disease .
+rsync -rpltvz --delete rsync.ebi.ac.uk::pub/databases/opentargets/platform/26.12/output/disease .
 ```
 
 #### Using wget
@@ -30,7 +34,7 @@ rsync -rpltvz --delete rsync.ebi.ac.uk::pub/databases/opentargets/platform/25.03
 
 ```bash
 wget --recursive --no-parent --no-host-directories --cut-dirs 8 \
-https://ftp.ebi.ac.uk/pub/databases/opentargets/platform/25.03/output/disease
+https://ftp.ebi.ac.uk/pub/databases/opentargets/platform/26.12/output/disease
 ```
 
 #### Using Google Cloud Platform (paywalled after 1TB)
@@ -38,7 +42,7 @@ https://ftp.ebi.ac.uk/pub/databases/opentargets/platform/25.03/output/disease
 Users with Google Cloud Platform account can download the datasets through the Google Cloud Console or using `gsutil` command-line tool.
 
 ```bash
-gsutil -m cp -r gs://open-targets-data-releases/25.03/output/disease
+gsutil -m cp -r gs://open-targets-data-releases/26.12/output/disease
 ```
 
 #### Other ways to access data
@@ -59,7 +63,7 @@ The next scripts provide a proof-of-concept example using the ClinVar evidence p
 First of all the dataset needs to be downloaded as described in the previous section. For simplicity, only EVA evidence is downloaded, but all evidence can be downloaded at once using the same approach.
 
 ```bash
-gsutil -m cp -r gs://open-targets-data-releases/25.03/output/evidence/sourceId=eva
+gsutil -m cp -r gs://open-targets-data-releases/26.12/output/evidence_eva
 ```
 
 The next scripts make use of Apache Spark ([PySpark](https://spark.apache.org/docs/latest/api/python/index.html) or [Sparklyr](https://spark.rstudio.com)) to read and query the dataset using modern functional programming approaches. These packages need to be installed in their respective environments.
@@ -79,7 +83,7 @@ import pyspark.sql.functions as F
 
 # path to ClinVar (EVA) evidence dataset 
 # directory stored on your local machine
-evidencePath = "local directory path - e.g. /User/downloads/sourceId=eva"
+evidencePath = "local directory path - e.g. /User/downloads/evidence_eva"
 
 # establish spark connection
 spark = (
@@ -134,7 +138,7 @@ library(sparklyr.nested)
 
 ## path to ClinVar (EVA) evidence dataset 
 ## directory stored on your local machine
-evidencePath <- "local directory path - e.g. /User/downloads/sourceId=eva"
+evidencePath <- "local directory path - e.g. /User/downloads/evidence_eva"
 
 ## establish connection
 sc <- spark_connect(master = "local")

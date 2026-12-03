@@ -1,4 +1,4 @@
-# 🆕 Drug
+# Drug
 
 ## Overview
 
@@ -17,7 +17,7 @@ A drug in the Platform might belong to different modalities, including small mol
 
 In the ChEMBL representation of drugs, a clear distinction is made between parent bioactive molecules and their corresponding child molecules. **Parent molecules** encompass the original, unmodified form of the active ingredient, while **child molecules** refer to modified versions, such as salts. In the Platform, both parent and child molecules are included, ensuring comprehensive coverage of the drug landscape.
 
-When it comes to data propagation, parent molecules retain their own distinct information, as well as aggregate the specific details from all their child molecules. On the other hand, child molecules solely capture their own individual information, without incorporating any data from other molecules. This consistent approach extends to various aspects, including indications, mechanism of action, and drug warnings. By adopting this systematic framework, our Platform facilitates accurate representation and analysis of the diverse molecular entities and their associated properties.
+For the **maximum clinical stage**, a parent molecule takes the most advanced stage among itself and its child molecules, while each child keeps its own stage, matching ChEMBL's `max_phase`. Indications are not collated to the parent molecule: each molecule shows the indications of the clinical reports that name it. See [Maximum clinical stage of a drug](clinical-report.md#maximum-clinical-stage-of-a-drug) for details and its effect on downstream views such as target prioritisation.
 
 {% embed url="https://www.youtube.com/watch?v=2cHctti3aIQ" %}
 
@@ -25,8 +25,13 @@ When it comes to data propagation, parent molecules retain their own distinct in
 
 | Annotation data                                                                                                                | Data source                                                                                                     |
 | ------------------------------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------- |
-| Molecule information, Mechanisms of action, Drug warnings (black box and withdrawn warnings)                                   | [ChEMBL](https://www.ebi.ac.uk/chembl/)                                                                         |
-| [Clinical Report](clinical-report.md)                                                                                          | [Open Targets](https://github.com/opentargets/clinical_mining)                                                  |
+| Molecule information, Drug warnings (black box and withdrawn warnings)                                                         | [ChEMBL](https://www.ebi.ac.uk/chembl/)                                                                         |
+| Mechanisms of action                                                                                                           | [ChEMBL](https://www.ebi.ac.uk/chembl/) (`manual`) and [electronic mechanisms of action](clinical-report.md#electronic-mechanisms-of-action) inferred from trial registrations and the literature (`electronic`) |
+| [Clinical Report](clinical-report.md)                                                                                          | [Open Targets](https://github.com/opentargets/pipeline/tree/main/pts/src/pts/transformers/clinical_mira)       |
 | [Pharmacovigilance](pharmacovigilance.md)                                                                                      | [FAERS](https://www.fda.gov/drugs/surveillance/questions-and-answers-fdas-adverse-event-reporting-system-faers) |
-| [Pharmacogenetics ](https://app.gitbook.com/o/-LC3OlEMulAutIN2QOro/s/-MU4dMxOmLaVNWfVNvpC/~/changes/445/drug/pharmacogenetics) | [ClinPGx](https://www.clinpgx.org/)                                                                             |
+| [Pharmacogenetics](pharmacogenetics.md)                                                                                        | [ClinPGx](https://www.clinpgx.org/)                                                                             |
 | [Bibliography](../bibliography.md)                                                                                             | [Open Targets](../bibliography.md)                                                                              |
+
+{% hint style="info" %}
+Several drug annotations are produced with AI and machine learning models, including the clinical trial extraction and the electronic mechanisms of action. See [AI and machine learning in drug annotation](ai-and-machine-learning.md) for where and how they are used.
+{% endhint %}
