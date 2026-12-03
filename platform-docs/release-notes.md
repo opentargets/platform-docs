@@ -92,11 +92,11 @@ Each record reports the more significant of the protein-truncating and protein-t
 * **STRING v12.5** ([#4649](https://github.com/opentargets/issues/issues/4649)). STRING interactions now come from v12.5 (10.6M interactions).
 * **RNAcentral** ([#4663](https://github.com/opentargets/issues/issues/4663)). Targets and transcripts carry RNAcentral cross-references, and target pages link to RNAcentral ([#4668](https://github.com/opentargets/issues/issues/4668)).
 * **Disease mapping** ([#4576](https://github.com/opentargets/issues/issues/4576), [#4686](https://github.com/opentargets/issues/issues/4686)). The disease mapping shared by literature, clinical reports and the evidence datasources is both stricter and more complete:
-  * An acronym maps to a disease only with supporting context or an allowlist entry, under each source's own rule.
-  * Labels that match nothing are retried in American spelling and without a bracketed acronym (e.g. "haemophilia B", "oesophageal cancer", "coronavirus disease 2019 (covid-19)"). This mostly helps sources written in British English, such as TTD.
-  * A negation stays with the word it negates, so "non-squamous non-small cell lung cancer" no longer maps to the disease it excludes.
+  * An acronym maps to a disease only with supporting context or an allowlist entry.
+  * Unmatched labels are retried in American spelling and without a bracketed acronym (e.g. "haemophilia B", "oesophageal cancer", "coronavirus disease 2019 (covid-19)"). This mostly helps sources written in British English, such as TTD.
+  * A negation is joined to the word it negates, so "non-squamous non-small cell lung cancer" and "non-small cell squamous lung cancer" can be distinguished as two separate diseases post-normalisation.
 
-  Literature evidence loses false associations, and more clinical indications find their disease.
+  Literature evidence has fewer false associations, and more clinical indications are mapped to the correct disease.
 * **Ontologies.** Alignment to EFO 3.95, MONDO (October 2026), HPO (September 2026) and Uberon (October 2026); 46,288 diseases and phenotypes.
 * **COSMIC Cancer Gene Census** ([#4536](https://github.com/opentargets/issues/issues/4536)). Due to updates to COSMIC database licensing, we have an agreement to use a version of the COSMIC Cancer Gene Census from our 22.02 Platform release which is available for commercial use. This consequently has resulted in 19% less somatic evidence, however we are actively exploring alternative open resources and would love to hear your suggestions.
 
